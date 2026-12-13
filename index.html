@@ -2,1738 +2,1551 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>WattGrowl 超跑聲浪模擬座艙 | Multi-RPM 引擎聲浪模擬器</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Nissan GT-R (R35) VR38DETT 雙渦輪聲浪模擬器</title>
   <style>
     :root {
-      --bg: #0b0d11;
-      --card: rgba(15, 18, 24, 0.92);
-      --border: rgba(255, 255, 255, 0.1);
-      --cyan: #06b6d4;
-      --cyan-light: #67e8f9;
-      --red: #ef4444;
-      --red-light: #fca5a5;
-      --amber: #f59e0b;
-      --emerald: #10b981;
-      --text: #f8fafc;
-      --muted: #94a3b8;
+      --bg-deep: #080a0e; --border-subtle: rgba(255,255,255,0.08); --border-strong: rgba(255,255,255,0.16);
+      --gtr-red: #e60012; --amber: #ff9d00; --cyan: #00d4ff; --green: #00e676; --purple: #b388ff;
+      --text-primary: #f3f5f8; --text-secondary: #929dad; --text-muted: #5d6778;
     }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    body {
-      background-color: var(--bg);
-      background-image:
-        radial-gradient(circle at 50% 0%, rgba(239, 68, 68, 0.13), transparent 45%),
-        radial-gradient(circle at 85% 80%, rgba(6, 182, 212, 0.09), transparent 40%),
-        linear-gradient(45deg, rgba(255, 255, 255, 0.025) 25%, transparent 25%),
-        linear-gradient(-45deg, rgba(255, 255, 255, 0.025) 25%, transparent 25%),
-        linear-gradient(45deg, transparent 75%, rgba(255, 255, 255, 0.025) 75%),
-        linear-gradient(-45deg, transparent 75%, rgba(255, 255, 255, 0.025) 75%);
-      background-size: 100% 100%, 100% 100%, 12px 12px, 12px 12px, 12px 12px, 12px 12px;
-      background-position: 0 0, 0 0, 0 0, 0 6px, 6px -6px, -6px 0;
-      color: var(--text);
-      font-family: 'Inter', 'Microsoft JhengHei', 'Noto Sans TC', system-ui, -apple-system, sans-serif;
-      min-height: 100vh;
-      overflow-x: hidden;
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; min-height: 100vh; overflow-x: hidden; color: var(--text-primary);
+      background: radial-gradient(circle at 50% 0%, #1a1f2b 0%, var(--bg-deep) 68%);
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
     }
-
-    button { font-family: inherit; cursor: pointer; color: inherit; background: none; border: none; }
-    code, kbd { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
-
+    .touch-none { touch-action: none !important; }
+    .select-none { user-select: none !important; -webkit-user-select: none !important; }
+    .container { max-width: 1180px; margin: 0 auto; padding: 16px 14px 34px; display: flex; flex-direction: column; gap: 14px; }
     .header {
-      position: sticky; top: 0; z-index: 30;
-      border-bottom: 1px solid var(--border);
-      background: rgba(11, 13, 17, 0.88);
-      backdrop-filter: blur(12px);
-    }
-    .header-inner {
-      max-width: 1280px; margin: 0 auto; padding: 12px 20px;
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px;
+      background: linear-gradient(135deg, rgba(23,28,38,0.95), rgba(14,17,24,0.95));
+      border: 1px solid var(--border-subtle); border-top: 2px solid var(--gtr-red); border-radius: 14px;
     }
     .brand { display: flex; align-items: center; gap: 12px; }
-    .logo-box {
-      width: 40px; height: 40px; border-radius: 12px;
-      border: 1px solid rgba(239, 68, 68, 0.45);
-      background: linear-gradient(135deg, rgba(220, 38, 38, 0.3), #0f172a);
-      display: flex; align-items: center; justify-content: center;
-      font-weight: 900; font-size: 18px; color: #f87171;
-      box-shadow: 0 0 20px rgba(239, 68, 68, 0.25);
+    .gtr-badge {
+      background: linear-gradient(145deg, #ff1a2d, #a8000d); color: #fff; font-weight: 900; padding: 7px 12px;
+      border-radius: 8px; box-shadow: 0 0 18px rgba(230,0,18,0.55); border: 1px solid rgba(255,255,255,0.22); white-space: nowrap;
     }
-    .brand h1 { font-size: 17px; font-weight: 900; letter-spacing: 0.5px; }
-    .brand h1 span { color: #22d3ee; }
-    .brand p { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .brand-text h1 { margin: 0; font-size: 1.12rem; }
+    .brand-text p { margin: 2px 0 0; font-size: 0.76rem; color: var(--text-secondary); }
+    .header-badges { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px; font-size: 0.75rem; padding: 6px 11px; border-radius: 999px;
+      background: rgba(255,255,255,0.05); border: 1px solid var(--border-subtle); color: var(--text-secondary);
+    }
+    .pill.webaudio { border-color: rgba(0,212,255,0.32); color: #8ceaff; background: rgba(0,212,255,0.08); }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text-muted); }
+    .pill.engine-on .status-dot { background: var(--green); box-shadow: 0 0 10px var(--green); }
+    .pill.engine-rev .status-dot { background: var(--amber); box-shadow: 0 0 10px var(--amber); }
+    .pill.engine-limit .status-dot { background: var(--gtr-red); box-shadow: 0 0 12px var(--gtr-red); }
 
-    .header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-    .pill-box {
-      display: flex; align-items: center; gap: 8px;
-      border: 1px solid var(--border); background: rgba(255, 255, 255, 0.05);
-      border-radius: 12px; padding: 6px 12px; font-size: 12px; color: #cbd5e1;
+    .dashboard-grid { display: grid; grid-template-columns: 1.02fr 0.98fr; gap: 16px; align-items: stretch; }
+    @media (max-width: 980px) { .dashboard-grid { grid-template-columns: 1fr; } }
+    .panel {
+      background: linear-gradient(180deg, rgba(22,27,37,0.94), rgba(14,18,25,0.98));
+      border: 1px solid var(--border-subtle); border-radius: 16px; padding: 16px; box-shadow: 0 14px 34px rgba(0,0,0,0.48);
     }
-    .spectrum-box { background: rgba(0, 0, 0, 0.45); }
-    .vol-range { width: 84px; accent-color: #22d3ee; cursor: pointer; }
+    .tach-panel { display: flex; flex-direction: column; align-items: center; justify-content: space-between; }
+    .shift-lights { display: flex; gap: 8px; margin-bottom: 8px; padding: 6px 14px; background: rgba(0,0,0,0.45); border-radius: 999px; border: 1px solid var(--border-subtle); }
+    .shift-led { width: 12px; height: 12px; border-radius: 50%; background: #1f242e; border: 1px solid rgba(255,255,255,0.08); }
+    .shift-led.on-green { background: #00e676; box-shadow: 0 0 10px #00e676; }
+    .shift-led.on-amber { background: #ffab00; box-shadow: 0 0 12px #ffab00; }
+    .shift-led.on-red { background: #ff1744; box-shadow: 0 0 14px #ff1744; }
+    .tach-canvas-wrap { width: 100%; max-width: 390px; aspect-ratio: 1/1; }
+    #tachCanvas { width: 100%; height: 100%; display: block; }
 
-    .btn-drawer {
-      display: flex; align-items: center; gap: 8px;
-      border: 1px solid rgba(6, 182, 212, 0.45); background: rgba(6, 182, 212, 0.12);
-      color: var(--cyan-light); border-radius: 12px; padding: 8px 14px;
-      font-size: 12px; font-weight: 700; transition: 0.15s;
-    }
-    .btn-drawer:hover { background: rgba(6, 182, 212, 0.22); }
-    .badge-synth {
-      background: rgba(245, 158, 11, 0.22); color: #fcd34d;
-      border-radius: 999px; padding: 2px 7px; font-size: 10px;
-    }
+    .crossfade-card { width: 100%; margin-top: 8px; background: rgba(0,0,0,0.28); border: 1px solid var(--border-subtle); border-radius: 10px; padding: 8px 12px; display: flex; flex-direction: column; gap: 5px; }
+    .crossfade-labels { display: flex; justify-content: space-between; font-size: 0.72rem; font-family: ui-monospace, monospace; color: var(--text-secondary); gap: 4px; }
+    .lbl-a { color: var(--cyan); font-weight: 700; } .lbl-b { color: var(--amber); font-weight: 700; } .lbl-c { color: var(--purple); font-weight: 700; }
+    .crossfade-bar { height: 8px; border-radius: 999px; background: #0a0d12; border: 1px solid var(--border-subtle); overflow: hidden; display: flex; }
+    .cf-fill-a { height: 100%; width: 100%; background: linear-gradient(90deg, #0095ff, var(--cyan)); }
+    .cf-fill-b { height: 100%; width: 0%; background: linear-gradient(90deg, var(--amber), #ff2638); }
+    .cf-fill-c { height: 100%; width: 0%; background: linear-gradient(90deg, #7c4dff, var(--purple)); }
 
-    .btn-start {
-      display: flex; align-items: center; gap: 8px;
-      border-radius: 12px; padding: 8px 16px;
-      font-size: 12px; font-weight: 900; letter-spacing: 0.6px; transition: 0.2s;
-      border: 1px solid rgba(16, 185, 129, 0.6); background: rgba(16, 185, 129, 0.2);
-      color: #6ee7b7; box-shadow: 0 0 20px rgba(16, 185, 129, 0.25);
-    }
-    .btn-start.running {
-      border-color: rgba(239, 68, 68, 0.7); background: rgba(220, 38, 38, 0.25);
-      color: #fecaca; box-shadow: 0 0 24px rgba(239, 68, 68, 0.4);
-    }
-    .dot { width: 9px; height: 9px; border-radius: 50%; background: #34d399; }
-    .btn-start.running .dot { background: #f87171; box-shadow: 0 0 8px #f87171; }
+    .tach-footer-specs { width: 100%; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; padding-top: 12px; border-top: 1px solid var(--border-subtle); text-align: center; }
+    @media (max-width: 520px) { .tach-footer-specs { grid-template-columns: repeat(2, 1fr); } }
+    .spec-item { background: rgba(0,0,0,0.28); padding: 8px 6px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.04); }
+    .spec-label { font-size: 0.7rem; color: var(--text-secondary); margin-bottom: 2px; }
+    .spec-val { font-family: ui-monospace, monospace; font-size: 0.88rem; font-weight: 700; }
+    .spec-val.cyan { color: var(--cyan); } .spec-val.amber { color: var(--amber); } .spec-val.green { color: var(--green); }
 
-    .main { max-width: 1280px; margin: 0 auto; padding: 22px 20px 36px; display: flex; flex-direction: column; gap: 22px; }
+    .control-panel { display: flex; flex-direction: column; justify-content: space-between; gap: 9px; }
+    .boost-card, .transmission-card { background: rgba(0,0,0,0.34); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 10px 12px; }
+    .transmission-card { border-color: var(--border-strong); display: flex; flex-direction: column; gap: 7px; }
+    .boost-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
+    .boost-title { font-size: 0.8rem; font-weight: 700; color: var(--text-secondary); }
+    .boost-readout { font-family: ui-monospace, monospace; font-size: 1.32rem; font-weight: 800; color: var(--cyan); }
+    .boost-readout.positive { color: var(--amber); }
+    .boost-readout.high-boost { color: #ff3b4a; text-shadow: 0 0 12px rgba(255,59,74,0.5); }
+    .boost-bar-outer { position: relative; height: 15px; background: #0a0d12; border-radius: 6px; border: 1px solid var(--border-strong); overflow: hidden; }
+    .boost-zero-line { position: absolute; left: 40%; top: 0; bottom: 0; width: 2px; background: rgba(255,255,255,0.65); z-index: 3; }
+    .boost-fill-vac { position: absolute; right: 60%; top: 2px; bottom: 2px; width: 0%; background: linear-gradient(90deg, #0077ff, var(--cyan)); z-index: 2; }
+    .boost-fill-pos { position: absolute; left: 40%; top: 2px; bottom: 2px; width: 0%; background: linear-gradient(90deg, var(--amber), #ff1e2d); z-index: 2; }
+    .boost-grid-overlay { position: absolute; inset: 0; background-image: repeating-linear-gradient(90deg, transparent, transparent 10px, rgba(8,10,14,0.55) 10px, rgba(8,10,14,0.55) 12px); z-index: 4; pointer-events: none; }
+    .boost-scale { display: flex; justify-content: space-between; margin-top: 4px; font-family: ui-monospace, monospace; font-size: 0.68rem; color: var(--text-muted); position: relative; }
+    .boost-scale .zero-lbl { position: absolute; left: 40%; transform: translateX(-50%); color: var(--text-secondary); font-weight: 700; }
 
-    .cars-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
-    @media (min-width: 768px) { .cars-grid { grid-template-columns: repeat(3, 1fr); } }
+    .mode-switch-row { display: grid; grid-template-columns: 1.1fr 1.1fr 0.8fr; gap: 6px; }
+    .mode-btn { padding: 8px 6px; border-radius: 8px; border: 1px solid var(--border-subtle); background: #141923; color: var(--text-secondary); font-size: 0.75rem; font-weight: 800; cursor: pointer; }
+    .mode-btn.active { background: linear-gradient(135deg, rgba(230,0,18,0.28), rgba(230,0,18,0.1)); border-color: var(--gtr-red); color: #fff; box-shadow: 0 0 12px rgba(230,0,18,0.25); }
+    .paddle-row { display: grid; grid-template-columns: 1fr 82px 1fr; gap: 8px; align-items: center; }
+    .paddle-btn { padding: 7px 10px; border-radius: 9px; border: 1px solid #394254; background: linear-gradient(180deg, #252b37, #161a22); color: var(--text-primary); font-size: 0.8rem; font-weight: 800; cursor: pointer; }
+    .paddle-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .gear-display-box { height: 36px; border-radius: 9px; background: #080b10; border: 1px solid var(--border-strong); display: flex; align-items: center; justify-content: center; font-family: ui-monospace, monospace; font-size: 1.18rem; font-weight: 900; color: var(--amber); }
+    .gear-display-box.shift-flash { transform: scale(1.08); color: #fff; border-color: var(--gtr-red); box-shadow: 0 0 16px rgba(230,0,18,0.6); }
 
-    .car-card {
-      text-align: left; border-radius: 18px; padding: 16px;
-      border: 1px solid var(--border); background: rgba(255, 255, 255, 0.025);
-      transition: 0.18s;
+    .upload-zone { display: flex; flex-direction: column; gap: 5px; padding: 9px 12px; border-radius: 12px; background: rgba(230,0,18,0.06); border: 1.5px dashed rgba(230,0,18,0.45); }
+    .upload-zone.dragover { background: rgba(230,0,18,0.16); border-color: var(--gtr-red); }
+    .upload-zone.loaded { background: rgba(255,255,255,0.03); border-style: solid; border-color: var(--border-strong); }
+    .upload-btn { width: 100%; padding: 10px 14px; border: none; border-radius: 10px; background: linear-gradient(135deg, #e60012, #a8000e); color: #fff; font-size: 0.9rem; font-weight: 700; cursor: pointer; }
+    .file-meta { display: flex; justify-content: space-between; font-size: 0.73rem; color: var(--text-secondary); gap: 8px; }
+    .file-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-primary); font-weight: 600; }
+
+    .action-row { display: grid; grid-template-columns: 106px 1fr; gap: 11px; align-items: stretch; }
+    @media (max-width: 480px) { .action-row { grid-template-columns: 1fr; } }
+    .start-stop-wrap { display: flex; flex-direction: column; align-items: center; justify-content: center; background: rgba(0,0,0,0.32); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 8px 6px; gap: 5px; }
+    .engine-btn {
+      width: 72px; height: 72px; border-radius: 50%; border: 4px solid #2b313d; color: #fff; font-weight: 800; font-size: 0.75rem; cursor: pointer;
+      background: radial-gradient(circle at 35% 30%, #ff3b4a, #9e000c 72%, #590006 100%);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; user-select: none;
     }
-    .car-card:hover { border-color: rgba(255, 255, 255, 0.25); background: rgba(255, 255, 255, 0.045); }
-    .car-card.active {
-      border-color: rgba(34, 211, 238, 0.7); background: rgba(255, 255, 255, 0.075);
-      box-shadow: 0 0 30px rgba(6, 182, 212, 0.16);
-    }
-    .car-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-    .car-brand { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.4px; color: var(--muted); }
-    .car-name { font-size: 18px; font-weight: 900; color: #fff; margin-top: 2px; }
-    .redline-tag {
-      font-family: ui-monospace, monospace; font-size: 11px; font-weight: 700;
-      padding: 3px 8px; border-radius: 8px; border: 1px solid var(--border);
-      background: rgba(0, 0, 0, 0.35); color: var(--muted); white-space: nowrap;
-    }
-    .car-card.active .redline-tag {
-      border-color: rgba(239, 68, 68, 0.5); background: rgba(239, 68, 68, 0.16); color: var(--red-light);
-    }
-    .car-engine { margin-top: 8px; font-size: 12px; font-weight: 700; color: var(--cyan-light); }
-    .car-desc { margin-top: 4px; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .car-path { margin-top: 8px; font-size: 10px; color: #64748b; font-family: ui-monospace, monospace; }
-
-    .cockpit-grid { display: grid; grid-template-columns: 1fr; gap: 22px; }
-    @media (min-width: 1024px) { .cockpit-grid { grid-template-columns: 5fr 7fr; } }
-
-    .card-panel {
-      border-radius: 24px; border: 1px solid var(--border);
-      background: var(--card); padding: 20px; backdrop-filter: blur(16px);
-    }
-
-    .tach-panel {
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      box-shadow: 0 0 50px rgba(0, 0, 0, 0.8);
-    }
-    .shift-lights { display: flex; gap: 7px; margin-bottom: 12px; }
-    .shift-led {
-      width: 18px; height: 10px; border-radius: 999px;
-      background: #1e293b; border: 1px solid #334155; transition: 0.08s;
-    }
-    .shift-led.green { background: #34d399; border-color: #6ee7b7; box-shadow: 0 0 10px #34d399; }
-    .shift-led.amber { background: #fbbf24; border-color: #fde68a; box-shadow: 0 0 10px #fbbf24; }
-    .shift-led.red { background: #ef4444; border-color: #fca5a5; box-shadow: 0 0 14px #ef4444; }
-
-    .tach-wrap { position: relative; width: 100%; max-width: 350px; aspect-ratio: 1 / 1; }
-    .tach-wrap svg { width: 100%; height: 100%; display: block; }
-    .tach-center {
-      position: absolute; inset: 0; pointer-events: none;
-      display: flex; flex-direction: column; align-items: center; justify-content: center; padding-top: 46px;
-    }
-    .gear-box {
-      width: 56px; height: 56px; border-radius: 16px;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 30px; font-weight: 900; transition: 0.15s;
-      border: 1px solid rgba(6, 182, 212, 0.45); background: rgba(6, 182, 212, 0.12); color: var(--cyan-light);
-    }
-    .gear-box.neutral { border-color: rgba(245, 158, 11, 0.45); background: rgba(245, 158, 11, 0.12); color: #fbbf24; }
-    .gear-box.hot { border-color: rgba(239, 68, 68, 0.75); background: rgba(239, 68, 68, 0.22); color: #f87171; box-shadow: 0 0 20px rgba(239, 68, 68, 0.4); }
-
-    .speed-row { margin-top: 8px; display: flex; align-items: baseline; gap: 6px; }
-    .speed-num { font-family: ui-monospace, monospace; font-size: 38px; font-weight: 900; line-height: 1; }
-    .speed-unit { font-size: 11px; font-weight: 700; letter-spacing: 1.5px; color: var(--muted); }
-    .rpm-row { margin-top: 4px; font-size: 12px; font-family: ui-monospace, monospace; color: var(--muted); }
-    .rpm-num { color: #22d3ee; font-weight: 700; }
-    .rpm-num.hot { color: #f87171; }
-
-    .status-badges {
-      position: absolute; bottom: 10px; left: 0; right: 0;
-      display: flex; justify-content: center; gap: 8px; pointer-events: none;
-    }
-    .status-pill { padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; display: none; }
-    .status-pill.show { display: inline-block; }
-    .pill-limiter { border: 1px solid rgba(239, 68, 68, 0.6); background: rgba(239, 68, 68, 0.22); color: #f87171; }
-    .pill-backfire { border: 1px solid rgba(251, 146, 60, 0.75); background: rgba(249, 115, 22, 0.28); color: #fdba74; box-shadow: 0 0 14px rgba(249, 115, 22, 0.6); }
-
-    .right-col { display: flex; flex-direction: column; gap: 18px; }
-    .matrix-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }
-    .matrix-head h2 { font-size: 14px; font-weight: 700; }
-    .matrix-head span { font-size: 11px; color: var(--muted); }
-    .matrix-head code { color: #22d3ee; }
-
-    .matrix-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-    @media (min-width: 640px) { .matrix-grid { grid-template-columns: repeat(4, 1fr); } }
-    .layer-card { border-radius: 14px; border: 1px solid var(--border); background: rgba(0, 0, 0, 0.38); padding: 11px; }
-    .layer-top { display: flex; justify-content: space-between; font-size: 12px; }
-    .layer-name { font-weight: 800; color: #e2e8f0; }
-    .layer-pitch { font-family: ui-monospace, monospace; font-size: 11px; color: #22d3ee; }
-    .layer-bar-bg { margin-top: 8px; height: 8px; border-radius: 999px; background: #1e293b; overflow: hidden; }
-    .layer-bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #22d3ee, #ef4444); width: 0%; transition: width 0.06s; }
-    .layer-meta { margin-top: 6px; display: flex; justify-content: space-between; font-size: 10px; color: var(--muted); }
-
-    .trans-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
-    .mode-switch {
-      display: flex; gap: 6px; padding: 4px; border-radius: 14px;
-      border: 1px solid var(--border); background: rgba(0, 0, 0, 0.42);
-    }
-    .mode-btn { border-radius: 10px; padding: 8px 14px; font-size: 12px; font-weight: 700; color: var(--muted); transition: 0.15s; }
-    .mode-btn.active-auto { background: #06b6d4; color: #082f49; box-shadow: 0 0 15px rgba(6, 182, 212, 0.45); }
-    .mode-btn.active-manual { background: #ef4444; color: #fff; box-shadow: 0 0 15px rgba(239, 68, 68, 0.45); }
-
-    .paddles { display: flex; flex-wrap: wrap; gap: 8px; }
-    .btn-gear {
-      border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.15); background: rgba(255, 255, 255, 0.06);
-      padding: 8px 14px; font-size: 12px; font-weight: 800; transition: 0.12s;
-    }
-    .btn-gear:hover:not(:disabled) { background: rgba(255, 255, 255, 0.14); }
-    .btn-gear:active:not(:disabled) { transform: scale(0.96); }
-    .btn-gear:disabled { opacity: 0.35; cursor: not-allowed; }
-    .btn-gear.neutral-on { border-color: #fbbf24; background: rgba(245, 158, 11, 0.2); color: #fcd34d; }
-
-    .pedals-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; flex: 1; }
-    .pedal {
+    .engine-btn.running { box-shadow: 0 0 24px rgba(230,0,18,0.7); }
+    .engine-btn .sub { font-size: 0.54rem; opacity: 0.88; margin-top: 2px; }
+    .engine-btn-label { font-size: 0.67rem; color: var(--text-secondary); text-align: center; }
+    .throttle-btn {
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 92px; padding: 10px;
+      border-radius: 14px; border: 2px solid #3c4454; color: var(--text-primary); cursor: pointer;
       touch-action: none; user-select: none; -webkit-user-select: none;
-      min-height: 158px; border-radius: 24px; padding: 18px;
-      border: 1px solid rgba(255, 255, 255, 0.15); background: #131720;
-      display: flex; flex-direction: column; justify-content: space-between; align-items: center; transition: 0.1s;
+      background: linear-gradient(180deg, #2a303c 0%, #181c24 100%); box-shadow: 0 8px 0 #0c0e13, 0 14px 24px rgba(0,0,0,0.55);
     }
-    .pedal-top { width: 100%; display: flex; justify-content: space-between; align-items: center; }
-    .pedal-eng { font-size: 11px; font-weight: 700; letter-spacing: 1.5px; color: var(--muted); }
-    .pedal-key { font-size: 10px; font-family: ui-monospace, monospace; background: rgba(255, 255, 255, 0.06); padding: 3px 7px; border-radius: 6px; color: var(--muted); }
-    .pedal-grips { width: 72%; display: flex; flex-direction: column; gap: 8px; opacity: 0.55; margin: 10px 0; }
-    .pedal-grip { height: 8px; border-radius: 999px; background: #334155; }
-    .pedal-bottom { width: 100%; text-align: center; }
-    .pedal-title-brake { font-size: 18px; font-weight: 900; color: #f87171; }
-    .pedal-title-gas { font-size: 18px; font-weight: 900; color: #67e8f9; }
-    .pedal-meter { margin-top: 8px; height: 6px; border-radius: 999px; background: rgba(0, 0, 0, 0.5); overflow: hidden; }
-    .pedal-fill-brake { height: 100%; width: 0%; background: #ef4444; }
-    .pedal-fill-gas { height: 100%; width: 0%; background: linear-gradient(90deg, #22d3ee, #ef4444); }
-    .pedal.brake-active { transform: scale(0.98); border-color: #ef4444; background: rgba(220, 38, 38, 0.25); box-shadow: 0 0 35px rgba(239, 68, 68, 0.35); }
-    .pedal.gas-active { transform: scale(0.98); border-color: #22d3ee; background: rgba(6, 182, 212, 0.2); box-shadow: 0 0 40px rgba(6, 182, 212, 0.35); }
+    .throttle-btn.pressed {
+      transform: translateY(6px); border-color: var(--gtr-red); box-shadow: 0 2px 0 #0c0e13, 0 4px 16px rgba(230,0,18,0.45);
+      background: linear-gradient(180deg, #351820 0%, #1d1015 100%);
+    }
+    .throttle-title { font-size: 1.06rem; font-weight: 800; pointer-events: none; }
+    .throttle-hint { font-size: 0.68rem; color: var(--text-secondary); pointer-events: none; text-align: center; }
 
-    .hint-bar {
-      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px;
-      border-radius: 16px; border: 1px solid rgba(255, 255, 255, 0.06);
-      background: rgba(0, 0, 0, 0.32); padding: 10px 16px; font-size: 11px; color: var(--muted);
-    }
-    .hint-bar kbd { background: rgba(255, 255, 255, 0.1); padding: 2px 6px; border-radius: 4px; color: #e2e8f0; }
+    .feel-tune-panel { background: rgba(0,0,0,0.34); border: 1px solid var(--border-strong); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 9px; }
+    .sub-card { border-radius: 10px; padding: 9px 10px; display: flex; flex-direction: column; gap: 7px; }
+    .gear-range-box { background: rgba(255,157,0,0.06); border: 1px solid rgba(255,157,0,0.3); }
+    .decel-range-box { background: rgba(179,136,255,0.06); border: 1px solid rgba(179,136,255,0.3); }
+    .pop-box { background: rgba(255,77,90,0.06); border: 1px solid rgba(255,77,90,0.32); }
 
-    /* Drawer & Slicer */
-    .drawer-backdrop {
-      position: fixed; inset: 0; z-index: 50; display: none; justify-content: flex-end;
-      background: rgba(0, 0, 0, 0.68); backdrop-filter: blur(4px);
-    }
-    .drawer-backdrop.open { display: flex; }
-    .drawer-panel {
-      width: 100%; max-width: 600px; height: 100%;
-      background: #0d1017; border-left: 1px solid var(--border);
-      display: flex; flex-direction: column; box-shadow: -10px 0 40px rgba(0, 0, 0, 0.7);
-    }
-    .drawer-head {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 16px 22px; border-bottom: 1px solid var(--border);
-    }
-    .drawer-head h2 { font-size: 17px; font-weight: 800; }
-    .drawer-head p { font-size: 12px; color: var(--muted); margin-top: 3px; }
-    .drawer-close {
-      border: 1px solid var(--border); background: rgba(255, 255, 255, 0.06);
-      padding: 6px 12px; border-radius: 10px; font-size: 13px; font-weight: 700; color: #cbd5e1;
-    }
-    .drawer-error {
-      margin: 12px 22px 0; padding: 10px 14px; border-radius: 12px; font-size: 12px;
-      border: 1px solid rgba(239, 68, 68, 0.4); background: rgba(239, 68, 68, 0.15); color: #fca5a5;
-      display: none;
-    }
-    .drawer-error.show { display: block; }
-    .drawer-body { flex: 1; overflow-y: auto; padding: 18px 22px; display: flex; flex-direction: column; gap: 14px; }
+    .card-head-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px; font-size: 0.74rem; font-weight: 700; }
+    .gear-range-box .card-head-row { color: #ffd38a; }
+    .decel-range-box .card-head-row { color: #dcc7ff; }
+    .pop-box .card-head-row { color: #ffb3ba; }
 
-    /* 實車錄音智慧切片器 */
-    .slicer-box {
-      border-radius: 16px; border: 1px solid rgba(6, 182, 212, 0.35);
-      background: linear-gradient(135deg, rgba(6, 182, 212, 0.09), rgba(239, 68, 68, 0.05));
-      padding: 14px;
+    .gear-tabs { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; }
+    .gear-tab {
+      position: relative; padding: 6px 2px; border-radius: 7px; border: 1px solid var(--border-strong); background: #141821;
+      color: var(--text-secondary); font-size: 0.73rem; font-weight: 800; cursor: pointer; text-align: center;
     }
-    .slicer-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .slicer-title { font-size: 14px; font-weight: 800; color: var(--cyan-light); }
-    .slicer-desc { font-size: 11px; color: #cbd5e1; margin-top: 4px; line-height: 1.5; }
-    .slicer-drop {
-      margin-top: 10px; border: 1px dashed rgba(255, 255, 255, 0.25); border-radius: 12px;
-      padding: 12px; text-align: center; background: rgba(0, 0, 0, 0.3); cursor: pointer; transition: 0.15s;
-    }
-    .slicer-drop.dragover { border-color: #22d3ee; background: rgba(6, 182, 212, 0.18); }
-    .slicer-controls { margin-top: 12px; display: none; flex-direction: column; gap: 10px; }
-    .slicer-controls.show { display: flex; }
-    .slicer-canvas { width: 100%; height: 68px; border-radius: 10px; background: rgba(0, 0, 0, 0.55); cursor: crosshair; display: block; }
-    .slicer-timeline { display: flex; align-items: center; gap: 10px; font-size: 11px; color: var(--muted); }
-    .slicer-timeline input { flex: 1; accent-color: #22d3ee; }
-    .slicer-assign-grid { display: flex; flex-wrap: wrap; gap: 6px; }
-    .btn-auto-slice {
-      width: 100%; border-radius: 10px; padding: 8px 12px; font-size: 12px; font-weight: 800;
-      background: linear-gradient(90deg, #06b6d4, #3b82f6); color: #082f49;
+    .gear-tab.editing { background: rgba(255,157,0,0.22); border-color: var(--amber); color: #fff; box-shadow: 0 0 10px rgba(255,157,0,0.28); }
+    .gear-tab.driving-active::after {
+      content: ""; position: absolute; top: 3px; right: 3px; width: 6px; height: 6px; border-radius: 50%;
+      background: var(--green); box-shadow: 0 0 6px var(--green);
     }
 
-    .slot-card {
-      border-radius: 16px; border: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.03); padding: 14px; transition: 0.15s;
-    }
-    .slot-card.dragover { border-color: #22d3ee; background: rgba(6, 182, 212, 0.15); }
-    .slot-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; flex-wrap: wrap; }
-    .slot-title { font-weight: 700; font-size: 14px; }
-    .slot-file { font-size: 11px; background: rgba(0, 0, 0, 0.45); padding: 2px 6px; border-radius: 5px; color: var(--muted); margin-left: 6px; }
-    .slot-hint { font-size: 12px; color: var(--muted); margin-top: 3px; }
-    .slot-custom-name { font-size: 12px; color: var(--cyan-light); margin-top: 4px; }
+    .sliders-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 520px) { .sliders-2col { grid-template-columns: 1fr; } }
+    .btn-row-between { display: flex; flex-wrap: wrap; gap: 6px; justify-content: space-between; align-items: center; }
+    .tune-row-2 { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; }
+    .tune-item { display: flex; flex-direction: column; gap: 3px; }
+    .tune-top { display: flex; justify-content: space-between; align-items: center; font-size: 0.72rem; color: var(--text-secondary); gap: 6px; }
+    .tune-top strong { font-family: ui-monospace, monospace; color: var(--cyan); font-size: 0.77rem; }
+    .tune-top strong.amber { color: var(--amber); } .tune-top strong.purple { color: var(--purple); } .tune-top strong.red { color: #ff6b78; }
+    .num-mini { width: 62px; background: #0a0d13; border: 1px solid var(--border-strong); border-radius: 5px; color: var(--amber); font-family: ui-monospace, monospace; font-size: 0.75rem; font-weight: 700; padding: 2px 5px; text-align: right; }
+    .num-mini.purple { color: var(--purple); }
+    .preview-btn { padding: 5px 9px; border-radius: 7px; font-size: 0.72rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .test-throttle-btn { border: 1px solid rgba(255,157,0,0.65); background: rgba(255,157,0,0.14); color: #ffe2b3; }
+    .test-throttle-btn.playing { background: rgba(255,157,0,0.34); color: #fff; border-color: var(--amber); }
+    .copy-gears-btn { border: 1px solid rgba(0,212,255,0.45); background: rgba(0,212,255,0.1); color: #a8ecff; }
+    .save-preset-btn { border: 1px solid rgba(0,230,118,0.55); background: rgba(0,230,118,0.12); color: #a5ffd6; }
+    .test-decel-btn { border: 1px solid rgba(179,136,255,0.6); background: rgba(179,136,255,0.14); color: #ebdfff; }
+    .test-decel-btn.playing { background: rgba(179,136,255,0.35); color: #fff; border-color: var(--purple); }
+    .test-pop-btn { border: 1px solid rgba(255,77,90,0.65); background: rgba(230,0,18,0.16); color: #ffccd1; }
+    .preview-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .hint-toast { min-height: 18px; font-size: 0.74rem; color: var(--amber); text-align: center; font-weight: 600; }
 
-    .badge { font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 6px; }
-    .badge-file { border: 1px solid rgba(16, 185, 129, 0.4); background: rgba(16, 185, 129, 0.15); color: #6ee7b7; }
-    .badge-custom { border: 1px solid rgba(6, 182, 212, 0.4); background: rgba(6, 182, 212, 0.15); color: #67e8f9; }
-    .badge-synth { border: 1px solid rgba(245, 158, 11, 0.4); background: rgba(245, 158, 11, 0.15); color: #fcd34d; }
+    .live-monitor-bar {
+      display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px; padding: 9px 14px; border-radius: 10px;
+      background: rgba(10,13,19,0.9); border: 1px solid var(--border-strong); font-family: ui-monospace, monospace; font-size: 0.82rem; color: var(--text-secondary);
+    }
+    .mon-state-rev { color: #ff4d5a; } .mon-state-coast { color: var(--purple); } .mon-state-idle { color: var(--green); }
+    .mon-gear, .mon-freq { color: var(--amber); } .mon-speed { color: #8bf5b7; } .mon-rate { color: var(--cyan); }
 
-    .url-row { display: flex; gap: 8px; margin-top: 10px; }
-    .url-input {
-      flex: 1; border-radius: 8px; border: 1px solid var(--border); background: rgba(0, 0, 0, 0.42);
-      padding: 6px 10px; font-size: 12px; color: #e2e8f0; outline: none;
-    }
-    .url-input:focus { border-color: #22d3ee; }
-
-    .slot-actions {
-      margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, 0.06);
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
-    }
-    .slot-btns { display: flex; flex-wrap: wrap; gap: 6px; }
-    .btn-sm {
-      border-radius: 8px; border: 1px solid var(--border); background: rgba(255, 255, 255, 0.06);
-      padding: 5px 10px; font-size: 11px; font-weight: 600; color: #e2e8f0;
-    }
-    .btn-sm:hover { background: rgba(255, 255, 255, 0.12); }
-    .btn-upload {
-      border-radius: 8px; border: 1px solid rgba(6, 182, 212, 0.45); background: rgba(6, 182, 212, 0.16);
-      padding: 5px 12px; font-size: 11px; font-weight: 700; color: var(--cyan-light); cursor: pointer;
-    }
-    .btn-reset {
-      border-radius: 8px; border: 1px solid rgba(245, 158, 11, 0.35); background: rgba(245, 158, 11, 0.12);
-      padding: 5px 10px; font-size: 11px; font-weight: 600; color: #fcd34d;
-    }
+    .sample-panel { display: flex; flex-direction: column; gap: 12px; }
+    .sample-header h2 { margin: 0; font-size: 1rem; } .sample-header p { margin: 3px 0 0; font-size: 0.76rem; color: var(--text-secondary); }
+    .waveform-canvas-wrap { position: relative; width: 100%; height: 142px; background: #090c10; border: 1px solid var(--border-strong); border-radius: 12px; overflow: hidden; cursor: ew-resize; touch-action: none; }
+    #waveformCanvas { width: 100%; height: 100%; display: block; }
+    .waveform-empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--text-muted); font-size: 0.86rem; pointer-events: none; text-align: center; padding: 12px; }
+    .sample-control-box { background: rgba(0,0,0,0.28); border: 1px solid var(--border-subtle); border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+    .sample-box-top { display: flex; justify-content: space-between; align-items: center; font-size: 0.86rem; }
+    .sample-label { display: flex; align-items: center; gap: 7px; font-weight: 700; }
+    .dot-sample { width: 10px; height: 10px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 8px var(--cyan); }
+    .time-input-group { display: flex; align-items: center; gap: 5px; font-family: ui-monospace, monospace; font-size: 0.84rem; color: var(--text-secondary); }
+    .time-number { width: 80px; background: #0b0e14; border: 1px solid var(--border-strong); border-radius: 6px; color: var(--text-primary); padding: 4px 6px; font-family: inherit; text-align: right; }
+    input[type="range"] { width: 100%; cursor: pointer; accent-color: var(--cyan); }
+    #accelSlider { accent-color: var(--green); }
+    #gearStartSlider, #gearEndSlider { accent-color: var(--amber); }
+    #decelStartSlider, #decelEndSlider { accent-color: var(--purple); }
+    #popTimeSlider { accent-color: #ff4d5a; }
+    .sample-summary { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; font-size: 0.76rem; color: var(--text-secondary); padding: 8px 12px; border-radius: 8px; background: rgba(255,255,255,0.03); }
+    .sample-summary strong { color: var(--text-primary); font-family: ui-monospace, monospace; }
   </style>
 </head>
-<body>
-  <header class="header">
-    <div class="header-inner">
+<body class="select-none">
+  <div class="container">
+    <header class="header">
       <div class="brand">
-        <div class="logo-box">WG</div>
-        <div>
-          <h1>WATTGROWL <span>超跑聲浪模擬座艙</span></h1>
-          <p>Web Audio 多層轉速即時交叉淡化引擎 · Multi-RPM Crossfade</p>
+        <div class="gtr-badge">GT-R R35</div>
+        <div class="brand-text">
+          <h1>VR38DETT 3.8L 雙渦輪增壓引擎聲浪模擬器</h1>
+          <p>M 手排鎖定檔位 • 1~6 檔獨立音檔區間 • 慢速引擎煞車回油聲 ＋ 原檔回油放炮 (Pops &amp; Bangs)</p>
         </div>
       </div>
-      <div class="header-actions">
-        <div class="pill-box spectrum-box">
-          <span>排氣頻譜</span>
-          <canvas id="spectrumCanvas" width="112" height="22"></canvas>
-        </div>
-        <div class="pill-box">
-          <span>音量</span>
-          <input id="volumeSlider" class="vol-range" type="range" min="0" max="1" step="0.01" value="0.8" />
-        </div>
-        <button id="openDrawerBtn" class="btn-drawer" type="button">
-          <span>音檔管理與智慧切片</span>
-          <span id="synthBadge" class="badge-synth">合成 5</span>
-        </button>
-        <button id="engineBtn" class="btn-start" type="button">
-          <span class="dot"></span>
-          <span id="engineBtnText">啟動引擎 (START)</span>
-        </button>
+      <div class="header-badges">
+        <div class="pill webaudio" id="nodeCountBadge">● 運行音源節點：0 / 8</div>
+        <div class="pill" id="engineStatusPill"><span class="status-dot"></span><span id="engineStatusText">引擎熄火</span></div>
       </div>
+    </header>
+
+    <main class="dashboard-grid">
+      <section class="panel tach-panel">
+        <div class="shift-lights" id="shiftLights">
+          <div class="shift-led"></div><div class="shift-led"></div><div class="shift-led"></div><div class="shift-led"></div>
+          <div class="shift-led"></div><div class="shift-led"></div><div class="shift-led"></div><div class="shift-led"></div>
+        </div>
+        <div class="tach-canvas-wrap"><canvas id="tachCanvas"></canvas></div>
+
+        <div class="crossfade-card">
+          <div class="crossfade-labels">
+            <span class="lbl-a">怠速 (<span id="mixAPct">100%</span>)</span>
+            <span class="lbl-b"><span id="activeGearMixLabel">1檔</span>踩油 (<span id="mixBPct">0%</span>)</span>
+            <span class="lbl-c">回油滑行 (<span id="mixCPct">0%</span>)</span>
+          </div>
+          <div class="crossfade-bar">
+            <div class="cf-fill-a" id="cfFillA"></div>
+            <div class="cf-fill-b" id="cfFillB"></div>
+            <div class="cf-fill-c" id="cfFillC"></div>
+          </div>
+        </div>
+
+        <div class="tach-footer-specs">
+          <div class="spec-item"><div class="spec-label">當前轉速</div><div class="spec-val" id="rpmDigitalVal">0 RPM</div></div>
+          <div class="spec-item"><div class="spec-label">虛擬車速</div><div class="spec-val green" id="speedDigitalVal">0 km/h</div></div>
+          <div class="spec-item"><div class="spec-label">低通濾波</div><div class="spec-val amber" id="filterVal">500 Hz</div></div>
+          <div class="spec-item"><div class="spec-label">輸出音量</div><div class="spec-val cyan" id="gainVal">0.65</div></div>
+        </div>
+      </section>
+
+      <section class="panel control-panel">
+        <div class="boost-card">
+          <div class="boost-header"><span class="boost-title">雙渦輪增壓值 (TWIN-TURBO BOOST)</span><span class="boost-readout" id="boostReadout">0.00 bar</span></div>
+          <div class="boost-bar-outer"><div class="boost-zero-line"></div><div class="boost-fill-vac" id="boostVacFill"></div><div class="boost-fill-pos" id="boostPosFill"></div><div class="boost-grid-overlay"></div></div>
+          <div class="boost-scale"><span>-0.8 bar</span><span class="zero-lbl">0.0</span><span>+1.2 bar</span></div>
+        </div>
+
+        <div class="transmission-card">
+          <div class="mode-switch-row">
+            <button type="button" class="mode-btn active" id="modeMBtn">M 手排定檔</button>
+            <button type="button" class="mode-btn" id="modeDBtn">D 自動換檔</button>
+            <button type="button" class="mode-btn" id="modeNBtn">N 空檔</button>
+          </div>
+          <div class="paddle-row">
+            <button type="button" class="paddle-btn" id="shiftDownBtn">降檔 - (Q)</button>
+            <div class="gear-display-box" id="gearDisplayBox">M1</div>
+            <button type="button" class="paddle-btn" id="shiftUpBtn">升檔 + (E)</button>
+          </div>
+        </div>
+
+        <div class="upload-zone" id="uploadZone">
+          <input type="file" id="audioFileInput" accept=".mp3,.wav,audio/mpeg,audio/wav,audio/x-wav" hidden />
+          <button type="button" class="upload-btn" id="uploadBtn"><span>上傳 R35 音檔（支援 .mp3 / .wav）</span></button>
+          <div class="file-meta"><span class="file-name" id="fileNameDisplay">尚未載入音檔（未上傳前完全靜音）</span><span id="fileDurationDisplay">--.-- 秒</span></div>
+        </div>
+
+        <div class="action-row">
+          <div class="start-stop-wrap">
+            <button type="button" class="engine-btn touch-none select-none" id="engineStartBtn"><span id="engineBtnMain">引擎啟動</span><span class="sub">START / STOP</span></button>
+            <div class="engine-btn-label" id="engineSubLabel">點擊發動 VR38</div>
+          </div>
+          <button type="button" class="throttle-btn touch-none select-none" id="throttleBtn">
+            <div class="throttle-title">油門踏板</div>
+            <div class="throttle-hint">滑鼠長按 / 手機觸控長按<br />或按住鍵盤 <strong>空白鍵</strong> / <strong>W 鍵</strong></div>
+          </button>
+        </div>
+
+        <div class="feel-tune-panel">
+          <div class="tune-item">
+            <div class="tune-top"><span>踩油門靈敏度 (Acceleration)</span><strong id="accelDisplay">1.00x</strong></div>
+            <input type="range" id="accelSlider" min="0.50" max="2.00" step="0.05" value="1.00" />
+          </div>
+
+          <div class="sub-card gear-range-box">
+            <div class="card-head-row">
+              <span>1～6 檔獨立踩油區間（編輯：<span id="editingGearTitle">1 檔</span>）</span>
+              <button type="button" class="preview-btn save-preset-btn" id="savePresetBtn" disabled>儲存目前秒數設定</button>
+            </div>
+            <div class="gear-tabs" id="gearTabs">
+              <button type="button" class="gear-tab editing driving-active" data-gear="1">1 檔</button>
+              <button type="button" class="gear-tab" data-gear="2">2 檔</button>
+              <button type="button" class="gear-tab" data-gear="3">3 檔</button>
+              <button type="button" class="gear-tab" data-gear="4">4 檔</button>
+              <button type="button" class="gear-tab" data-gear="5">5 檔</button>
+              <button type="button" class="gear-tab" data-gear="6">6 檔</button>
+            </div>
+            <div class="sliders-2col">
+              <div class="tune-item">
+                <div class="tune-top"><span>起點秒數 (Start)</span><input type="number" class="num-mini" id="gearStartNumber" min="0" step="0.01" value="0.00" disabled /></div>
+                <input type="range" id="gearStartSlider" min="0" max="10" step="0.01" value="0" disabled />
+              </div>
+              <div class="tune-item">
+                <div class="tune-top"><span>終點秒數 (End)</span><input type="number" class="num-mini" id="gearEndNumber" min="0" step="0.01" value="0.00" disabled /></div>
+                <input type="range" id="gearEndSlider" min="0" max="10" step="0.01" value="0" disabled />
+              </div>
+            </div>
+            <div class="btn-row-between">
+              <button type="button" class="preview-btn copy-gears-btn" id="copyGearRangeBtn" disabled>複製套用到其他檔</button>
+              <button type="button" class="preview-btn test-throttle-btn" id="testGearRangeBtn" disabled>試聽該檔</button>
+            </div>
+          </div>
+
+          <div class="sub-card decel-range-box">
+            <div class="card-head-row">
+              <span>回油聲音區間（行駛放開油門 > 1,300 RPM 時循環降調）</span>
+              <button type="button" class="preview-btn test-decel-btn" id="testDecelRangeBtn" disabled>試聽回油聲</button>
+            </div>
+            <div class="sliders-2col">
+              <div class="tune-item">
+                <div class="tune-top"><span>回油起點 (Decel Start)</span><input type="number" class="num-mini purple" id="decelStartNumber" min="0" step="0.01" value="0.00" disabled /></div>
+                <input type="range" id="decelStartSlider" min="0" max="10" step="0.01" value="0" disabled />
+              </div>
+              <div class="tune-item">
+                <div class="tune-top"><span>回油終點 (Decel End)</span><input type="number" class="num-mini purple" id="decelEndNumber" min="0" step="0.01" value="0.00" disabled /></div>
+                <input type="range" id="decelEndSlider" min="0" max="10" step="0.01" value="0" disabled />
+              </div>
+            </div>
+          </div>
+
+          <div class="sub-card pop-box">
+            <div class="card-head-row">
+              <span>回油放炮 (Pops &amp; Bangs • &gt; 4,200 RPM 放開油門觸發 1~3 聲)</span>
+            </div>
+            <div class="tune-row-2">
+              <div class="tune-item">
+                <div class="tune-top"><span>回油放炮時間點 (Pop Time • 1.0x 原速 0.25s)</span><strong class="red" id="popTimeDisplay">0.00 秒</strong></div>
+                <input type="range" id="popTimeSlider" min="0" max="10" step="0.01" value="0" disabled />
+              </div>
+              <button type="button" class="preview-btn test-pop-btn" id="testPopBtn" disabled>試聽放炮聲</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="hint-toast" id="hintToast"></div>
+      </section>
+    </main>
+
+    <div class="live-monitor-bar">
+      狀態：<strong id="monState" class="mon-state-idle">怠速</strong><span>|</span>
+      檔位：<strong id="monGear" class="mon-gear">M1</strong><span>|</span>
+      車速：<strong id="monSpeed" class="mon-speed">0 km/h</strong><span>|</span>
+      混音 怠/油/回：<strong id="monMix" class="mon-rate">100% / 0% / 0%</strong><span>|</span>
+      目前區間：<strong id="monActiveRange" class="mon-rate">1檔 (0.00~0.00s)</strong><span>|</span>
+      濾波：<strong id="monFreq" class="mon-freq">500 Hz</strong>
     </div>
-  </header>
 
-  <main class="main">
-    <section id="carCards" class="cars-grid"></section>
-
-    <section class="cockpit-grid">
-      <div class="card-panel tach-panel">
-        <div id="shiftLights" class="shift-lights"></div>
-        <div class="tach-wrap">
-          <svg id="tachSvg" viewBox="0 0 320 320">
-            <defs>
-              <linearGradient id="rpmArcGrad" x1="0%" y1="100%" x2="100%" y2="0%">
-                <stop offset="0%" stop-color="#06B6D4" />
-                <stop offset="65%" stop-color="#3B82F6" />
-                <stop offset="88%" stop-color="#F59E0B" />
-                <stop offset="100%" stop-color="#EF4444" />
-              </linearGradient>
-              <filter id="glow">
-                <feGaussianBlur stdDeviation="3" result="coloredBlur" />
-                <feMerge><feMergeNode in="coloredBlur" /><feMergeNode in="SourceGraphic" /></feMerge>
-              </filter>
-            </defs>
-            <circle cx="160" cy="160" r="150" fill="#090B0F" stroke="rgba(255,255,255,0.08)" stroke-width="2" />
-            <circle cx="160" cy="160" r="136" fill="none" stroke="rgba(255,255,255,0.04)" stroke-width="1" />
-            <path id="bgTrackArc" fill="none" stroke="#1E2430" stroke-width="12" stroke-linecap="round" />
-            <path id="redlineArc" fill="none" stroke="rgba(239, 68, 68, 0.35)" stroke-width="12" />
-            <path id="rpmArc" fill="none" stroke="url(#rpmArcGrad)" stroke-width="12" stroke-linecap="round" filter="url(#glow)" style="display:none" />
-            <g id="ticksGroup"></g>
-            <g id="needleGroup" transform="rotate(-132 160 160)">
-              <line id="needleLine" x1="160" y1="176" x2="160" y2="42" stroke="#38BDF8" stroke-width="3.5" stroke-linecap="round" filter="url(#glow)" />
-              <circle cx="160" cy="160" r="10" fill="#1E293B" stroke="#475569" stroke-width="2" />
-            </g>
-          </svg>
-          <div class="tach-center">
-            <div id="gearBox" class="gear-box neutral">N</div>
-            <div class="speed-row">
-              <span id="speedVal" class="speed-num">0</span>
-              <span class="speed-unit">KM/H</span>
-            </div>
-            <div class="rpm-row">
-              <span id="rpmVal" class="rpm-num">0</span> RPM | x1000 轉/分
-            </div>
-          </div>
-          <div class="status-badges">
-            <span id="limiterBadge" class="status-pill pill-limiter">斷油保護作動中</span>
-            <span id="backfireBadge" class="status-pill pill-backfire">回火放砲！</span>
-          </div>
-        </div>
+    <section class="panel sample-panel">
+      <div class="sample-header">
+        <h2>波形採樣定位（藍：怠速 0.25s ／ 金：<span id="waveGearTag">1 檔</span>踩油 ／ 紫：回油聲 ／ 紅：放炮 0.25s）</h2>
+        <p>可拖曳波形圖中任意標記（怠速點、當前編輯檔位起訖、回油起訖、放炮點）；白線會即時顯示播放位置。</p>
       </div>
-
-      <div class="right-col">
-        <div class="card-panel">
-          <div class="matrix-head">
-            <h2>即時多層聲浪混合矩陣 (Multi-RPM Crossfade)</h2>
-            <span>音高偏移安全範圍：<code>0.85x – 1.25x</code></span>
-          </div>
-          <div id="layerMatrix" class="matrix-grid"></div>
+      <div class="waveform-canvas-wrap touch-none"><canvas id="waveformCanvas"></canvas><div class="waveform-empty" id="waveformEmpty">上傳音檔後將自動標記：怠速（藍）、1~6 檔踩油（金）、回油聲（紫）、放炮點（紅）</div></div>
+      <div class="sample-control-box">
+        <div class="sample-box-top">
+          <span class="sample-label"><span class="dot-sample"></span>怠速採樣時間點（穩定 0.25 秒微切片雙緩衝）</span>
+          <div class="time-input-group"><input type="number" class="time-number" id="samplePosNumber" min="0" step="0.01" value="0.00" disabled /><span>秒</span></div>
         </div>
-
-        <div class="card-panel">
-          <div class="trans-row">
-            <div class="mode-switch">
-              <button id="modeAutoBtn" class="mode-btn active-auto" type="button">自動換檔 (Auto)</button>
-              <button id="modeManualBtn" class="mode-btn" type="button">手動換檔 (Manual Paddles)</button>
-            </div>
-            <div class="paddles">
-              <button id="neutralBtn" class="btn-gear neutral-on" type="button">N 空檔拉轉</button>
-              <button id="downshiftBtn" class="btn-gear" type="button" disabled>◀ 降檔 (-)</button>
-              <button id="upshiftBtn" class="btn-gear" type="button" disabled>升檔 (+) ▶</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="pedals-grid">
-          <button id="brakePedal" class="pedal" type="button">
-            <div class="pedal-top">
-              <span class="pedal-eng">BRAKE</span>
-              <span class="pedal-key">↓ 下方向鍵</span>
-            </div>
-            <div class="pedal-grips"><div class="pedal-grip"></div><div class="pedal-grip"></div><div class="pedal-grip"></div></div>
-            <div class="pedal-bottom">
-              <div class="pedal-title-brake">煞車 (BRAKE)</div>
-              <div class="pedal-meter"><div id="brakeFill" class="pedal-fill-brake"></div></div>
-            </div>
-          </button>
-
-          <button id="gasPedal" class="pedal" type="button">
-            <div class="pedal-top">
-              <span class="pedal-eng">THROTTLE</span>
-              <span class="pedal-key">空白鍵 / ↑</span>
-            </div>
-            <div class="pedal-grips"><div class="pedal-grip"></div><div class="pedal-grip"></div><div class="pedal-grip"></div><div class="pedal-grip"></div></div>
-            <div class="pedal-bottom">
-              <div class="pedal-title-gas">油門 (GAS)</div>
-              <div class="pedal-meter"><div id="gasFill" class="pedal-fill-gas"></div></div>
-            </div>
-          </button>
-        </div>
-
-        <div class="hint-bar">
-          <span>操作提示：長按「油門」或使用 <kbd>Space</kbd> / <kbd>↑</kbd> 催油（<kbd>←</kbd> / <kbd>→</kbd> 換檔，<kbd>N</kbd> 空檔）</span>
-          <span>於 4,500 RPM 以上收油門或升檔可觸發排氣回火放砲</span>
-        </div>
+        <input type="range" id="samplePosSlider" min="0" max="10" step="0.01" value="0.00" disabled />
+      </div>
+      <div class="sample-summary">
+        <span>怠速微切片：<strong id="sliceRangeDisplay">0.00 ~ 0.25 秒</strong></span>
+        <span>編輯檔位區間：<strong id="gearRangeSummary">1檔: 0.00 ~ 0.00 秒</strong></span>
+        <span>回油聲區間：<strong id="decelRangeSummary">0.00 ~ 0.00 秒</strong></span>
+        <span>放炮時間點：<strong id="popRangeSummary">0.00 ~ 0.25 秒</strong></span>
       </div>
     </section>
-  </main>
-
-  <div id="drawerBackdrop" class="drawer-backdrop">
-    <div class="drawer-panel">
-      <div class="drawer-head">
-        <div>
-          <h2>音檔管理與實車錄音切片器</h2>
-          <p>目前車款：<span id="drawerCarName" style="color:#22d3ee;font-weight:700"></span> · 瀏覽器自動記憶已上傳音檔</p>
-        </div>
-        <button id="closeDrawerBtn" class="drawer-close" type="button">關閉 ✕</button>
-      </div>
-      <div id="drawerError" class="drawer-error"></div>
-
-      <div class="drawer-body">
-        <!-- 單一實車錄音智慧切片器 -->
-        <div class="slicer-box">
-          <div class="slicer-head">
-            <div class="slicer-title">實車錄音智慧切片器（1 支影片/音檔 ➔ 自動生成 5 軌）</div>
-          </div>
-          <p class="slicer-desc">
-            找不到分好的 5 個音檔？只要抓 <strong>1 段實車拉轉錄音</strong>（<code>.mp3 / .wav / .mp4</code>），丟進下方即可自動做無縫交叉淡化迴圈並填入 5 軌！
-          </p>
-          <label id="slicerDrop" class="slicer-drop" style="display:block">
-            <div id="slicerFileLabel" style="font-size:12px;font-weight:700;color:#e2e8f0">點擊或拖曳整段實車錄音檔至此處（MP3 / WAV / MP4）</div>
-            <input id="slicerInput" type="file" accept=".mp3,.wav,.m4a,.ogg,.mp4,.webm,audio/*,video/*" style="display:none" />
-          </label>
-
-          <div id="slicerControls" class="slicer-controls">
-            <canvas id="slicerCanvas" class="slicer-canvas" width="520" height="68"></canvas>
-            <div class="slicer-timeline">
-              <span>起點：<strong id="slicerTimeLabel" style="color:#22d3ee">0.00s</strong></span>
-              <input id="slicerRange" type="range" min="0" max="10" step="0.05" value="0" />
-              <button id="slicerPreviewBtn" class="btn-sm" type="button">▶ 試聽此段</button>
-            </div>
-            <button id="autoSliceBtn" class="btn-auto-slice" type="button">✨ 自動依能量分佈切出並套用全部 5 軌</button>
-            <div class="slicer-assign-grid">
-              <button class="btn-sm" type="button" data-assign="idle">設為 Idle (怠速)</button>
-              <button class="btn-sm" type="button" data-assign="low">設為 Low (低轉)</button>
-              <button class="btn-sm" type="button" data-assign="mid">設為 Mid (中轉)</button>
-              <button class="btn-sm" type="button" data-assign="high">設為 High (高轉)</button>
-              <button class="btn-sm" type="button" data-assign="backfire">設為 Backfire (放砲)</button>
-            </div>
-          </div>
-        </div>
-
-        <div id="slotList" style="display:flex;flex-direction:column;gap:12px;"></div>
-      </div>
-    </div>
   </div>
 
   <script>
-    (function () {
-      const CAR_PROFILES = [
-        {
-          id: 'gt3rs', brand: 'Porsche', name: '911 GT3 RS', engineType: '自然進氣水平對臥六缸',
-          topology: 'flat6', description: '4.0L Flat-6 高轉速天籟，清脆進氣嘶吼與極致線性輸出',
-          soundsPath: '/sounds/gt3rs/', idleRpm: 950, redline: 9000, maxRpm: 10000,
-          topSpeedsByGear: [0, 76, 126, 178, 232, 280, 318], revRateUp: 6200, revRateDown: 3800,
-        },
-        {
-          id: 'amg-gt', brand: 'Mercedes-AMG', name: 'GT 63 S', engineType: '雙渦輪 V8 低沉聲浪',
-          topology: 'v8-biturbo', description: '4.0L V8 Biturbo 渾厚暴力低頻，收油伴隨狂暴回火放砲',
-          soundsPath: '/sounds/amg-gt/', idleRpm: 750, redline: 7000, maxRpm: 8000,
-          topSpeedsByGear: [0, 72, 122, 176, 234, 288, 325], revRateUp: 5000, revRateDown: 2900,
-        },
-        {
-          id: 'v10-sto', brand: 'Lamborghini', name: 'Huracán STO', engineType: '自然進氣 V10 猛獸',
-          topology: 'v10', description: '5.2L V10 義式狂野尖嘯，賽道級排氣共鳴與極速換檔衝擊',
-          soundsPath: '/sounds/v10-sto/', idleRpm: 900, redline: 8500, maxRpm: 9500,
-          topSpeedsByGear: [0, 78, 130, 184, 240, 290, 328], revRateUp: 6600, revRateDown: 4100,
-        },
-      ];
+    (() => {
+      const IDLE_RPM = 900;
+      const STALL_DOWNSHIFT_RPM = 950;
+      const DECEL_TO_IDLE_RPM = 1300;
+      const POP_MIN_RPM = 4200;
+      const AUTO_DOWNSHIFT_RPM = 2300;
+      const AUTO_SHIFT_RPM = 7000;
+      const LIMITER_RPM = 7150;
+      const MAX_GAUGE_RPM = 8000;
 
-      const LOOP_SLOTS = [
-        { slot: 'idle', anchorRpm: 1000 },
-        { slot: 'low', anchorRpm: 2500 },
-        { slot: 'mid', anchorRpm: 5000 },
-        { slot: 'high', anchorRpm: 7500 },
-      ];
+      const GEAR_RATIOS = [3.7, 2.3, 1.65, 1.25, 1.0, 0.82];
+      const SPEED_RPM_FACTOR = 38;
 
-      const ALL_SLOTS = [
-        { slot: 'idle', fileName: 'idle.mp3', title: '怠速 (Idle)', hint: '約 1,000 RPM 循環音軌' },
-        { slot: 'low', fileName: 'low.mp3', title: '低轉 (Low)', hint: '約 2,500 RPM 循環音軌' },
-        { slot: 'mid', fileName: 'mid.mp3', title: '中轉 (Mid)', hint: '約 5,000 RPM 循環音軌' },
-        { slot: 'high', fileName: 'high.mp3', title: '高轉 (High)', hint: '約 7,500+ RPM 循環音軌' },
-        { slot: 'backfire', fileName: 'backfire.mp3', title: '回火放砲 (Backfire)', hint: '4,500 RPM 以上收油或升檔單次觸發' },
-      ];
+      const GRAIN_DURATION = 0.25, OVERLAP_SEC = 0.10, TRACK_A_MIN_RATE = 0.95, TRACK_A_MAX_RATE = 1.12;
+      const THROTTLE_MIN_RATE = 0.95, THROTTLE_MAX_RATE = 1.15;
+      const DECEL_MIN_RATE = 0.86, DECEL_MAX_RATE = 1.10;
+      const IDLE_FILTER_HZ = 500, MAX_FILTER_HZ = 5000, IDLE_GAIN = 0.65, MAX_GAIN = 1.0;
+      const TAIL_LOOP_SEC = 0.40;
+      const POP_DUR = 0.25, POP_FADE = 0.02;
 
-      const ANCHOR_RPMS = { idle: 1000, low: 2500, mid: 5000, high: 7500 };
-      const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+      // 放寬安全節點上限至 8，避免交叉淡入淡出＋放炮同時觸發時誤殺主聲浪
+      const MAX_ACTIVE_SOURCES = 8;
+      const SWITCH_DEBOUNCE_MS = 65;
+      const DOWNSHIFT_COOLDOWN_MS = 350;
+      const STORAGE_KEY = 'r35_simulator_preset_v1';
 
-      // ==================== IndexedDB 本機持久化記憶 ====================
-      function openSamplesDB() {
-        return new Promise((resolve, reject) => {
-          if (!window.indexedDB) return reject(new Error('No IDB'));
-          const req = indexedDB.open('WattGrowlSamplesDB', 1);
-          req.onupgradeneeded = () => {
-            const db = req.result;
-            if (!db.objectStoreNames.contains('samples')) db.createObjectStore('samples', { keyPath: 'key' });
-          };
-          req.onsuccess = () => resolve(req.result);
-          req.onerror = () => reject(req.error);
-        });
+      const FADE_LEN = 128, fadeInCurve = new Float32Array(FADE_LEN), fadeOutCurve = new Float32Array(FADE_LEN);
+      for (let i = 0; i < FADE_LEN; i++) {
+        const th = (i / (FADE_LEN - 1)) * Math.PI * 0.5;
+        fadeInCurve[i] = Math.sin(th); fadeOutCurve[i] = Math.cos(th);
       }
+      fadeInCurve[0] = 0; fadeInCurve[FADE_LEN - 1] = 1; fadeOutCurve[0] = 1; fadeOutCurve[FADE_LEN - 1] = 0;
 
-      async function saveSampleToDB(carId, slot, arrayBuffer, fileName) {
-        try {
-          const db = await openSamplesDB();
-          await new Promise((res, rej) => {
-            const tx = db.transaction('samples', 'readwrite');
-            tx.objectStore('samples').put({ key: `${carId}:${slot}`, arrayBuffer, fileName });
-            tx.oncomplete = res;
-            tx.onerror = rej;
-          });
-        } catch {}
-      }
+      const $ = (id) => document.getElementById(id);
+      const uploadZone = $('uploadZone'), uploadBtn = $('uploadBtn'), audioFileInput = $('audioFileInput');
+      const fileNameDisplay = $('fileNameDisplay'), fileDurationDisplay = $('fileDurationDisplay');
+      const modeMBtn = $('modeMBtn'), modeDBtn = $('modeDBtn'), modeNBtn = $('modeNBtn');
+      const shiftDownBtn = $('shiftDownBtn'), shiftUpBtn = $('shiftUpBtn'), gearDisplayBox = $('gearDisplayBox');
+      const engineStartBtn = $('engineStartBtn'), engineBtnMain = $('engineBtnMain'), engineSubLabel = $('engineSubLabel');
+      const engineStatusPill = $('engineStatusPill'), engineStatusText = $('engineStatusText'), nodeCountBadge = $('nodeCountBadge');
+      const throttleBtn = $('throttleBtn'), hintToast = $('hintToast');
+      const accelSlider = $('accelSlider'), accelDisplay = $('accelDisplay');
 
-      async function loadSampleFromDB(carId, slot) {
-        try {
-          const db = await openSamplesDB();
-          return await new Promise((res) => {
-            const tx = db.transaction('samples', 'readonly');
-            const req = tx.objectStore('samples').get(`${carId}:${slot}`);
-            req.onsuccess = () => res(req.result || null);
-            req.onerror = () => res(null);
-          });
-        } catch {
-          return null;
-        }
-      }
+      const gearTabBtns = Array.from(document.querySelectorAll('#gearTabs .gear-tab'));
+      const editingGearTitle = $('editingGearTitle'), waveGearTag = $('waveGearTag');
+      const gearStartSlider = $('gearStartSlider'), gearEndSlider = $('gearEndSlider');
+      const gearStartNumber = $('gearStartNumber'), gearEndNumber = $('gearEndNumber');
+      const copyGearRangeBtn = $('copyGearRangeBtn'), testGearRangeBtn = $('testGearRangeBtn'), savePresetBtn = $('savePresetBtn');
 
-      async function deleteSampleFromDB(carId, slot) {
-        try {
-          const db = await openSamplesDB();
-          await new Promise((res) => {
-            const tx = db.transaction('samples', 'readwrite');
-            tx.objectStore('samples').delete(`${carId}:${slot}`);
-            tx.oncomplete = res;
-            tx.onerror = res;
-          });
-        } catch {}
-      }
+      const decelStartSlider = $('decelStartSlider'), decelEndSlider = $('decelEndSlider');
+      const decelStartNumber = $('decelStartNumber'), decelEndNumber = $('decelEndNumber'), testDecelRangeBtn = $('testDecelRangeBtn');
 
-      // ==================== 音訊合成 & 無縫迴圈切片演算法 ====================
-      function quantizeFreq(freq, duration) {
-        return Math.max(1, Math.round(freq * duration)) / duration;
-      }
+      const popTimeSlider = $('popTimeSlider'), popTimeDisplay = $('popTimeDisplay'), testPopBtn = $('testPopBtn');
 
-      function createFallbackLoopBuffer(ctx, topology, slot) {
-        const sampleRate = ctx.sampleRate;
-        const duration = 2.0;
-        const length = Math.floor(sampleRate * duration);
-        const buffer = ctx.createBuffer(1, length, sampleRate);
-        const data = buffer.getChannelData(0);
+      const tachCanvas = $('tachCanvas'), tachCtx = tachCanvas.getContext('2d');
+      const shiftLeds = Array.from(document.querySelectorAll('#shiftLights .shift-led'));
+      const mixAPct = $('mixAPct'), mixBPct = $('mixBPct'), mixCPct = $('mixCPct'), activeGearMixLabel = $('activeGearMixLabel');
+      const cfFillA = $('cfFillA'), cfFillB = $('cfFillB'), cfFillC = $('cfFillC');
+      const rpmDigitalVal = $('rpmDigitalVal'), speedDigitalVal = $('speedDigitalVal'), filterVal = $('filterVal'), gainVal = $('gainVal');
+      const monState = $('monState'), monGear = $('monGear'), monSpeed = $('monSpeed'), monMix = $('monMix'), monActiveRange = $('monActiveRange'), monFreq = $('monFreq');
+      const boostReadout = $('boostReadout'), boostVacFill = $('boostVacFill'), boostPosFill = $('boostPosFill');
+      const waveformCanvas = $('waveformCanvas'), waveformCtx = waveformCanvas.getContext('2d'), waveformEmpty = $('waveformEmpty');
+      const samplePosSlider = $('samplePosSlider'), samplePosNumber = $('samplePosNumber');
+      const sliceRangeDisplay = $('sliceRangeDisplay'), gearRangeSummary = $('gearRangeSummary'), decelRangeSummary = $('decelRangeSummary'), popRangeSummary = $('popRangeSummary');
 
-        const rpm = ANCHOR_RPMS[slot];
-        const cylinders = topology === 'flat6' ? 6 : topology === 'v8-biturbo' ? 8 : 10;
-        const rawFiring = (rpm / 60) * (cylinders / 2);
-        const baseFreq = quantizeFreq(rawFiring, duration);
+      let activeSources = [];
 
-        const harmonics =
-          topology === 'flat6'
-            ? [[0.5, 0.35], [1.0, 0.9], [1.5, 0.45], [2.0, 0.65], [3.0, 0.48], [4.0, 0.32], [6.0, slot === 'high' || slot === 'mid' ? 0.25 : 0.08]]
-            : topology === 'v8-biturbo'
-            ? [[0.5, 0.68], [0.75, 0.42], [1.0, 1.0], [1.5, 0.36], [2.0, 0.44], [3.0, 0.2]]
-            : [[0.5, 0.28], [1.0, 0.88], [1.5, 0.55], [2.0, 0.72], [2.5, 0.42], [3.0, 0.5], [4.0, 0.32], [5.0, slot === 'high' ? 0.28 : 0.12]];
-
-        const drive = slot === 'idle' ? 1.4 : slot === 'low' ? 1.9 : slot === 'mid' ? 2.5 : 3.2;
-        const turboFreq = topology === 'v8-biturbo' && (slot === 'mid' || slot === 'high') ? quantizeFreq(slot === 'high' ? 2950 : 2100, duration) : 0;
-        const lopeFreq = quantizeFreq(rawFiring * 0.25, duration);
-
-        const noise = new Float32Array(length);
-        let lastNoise = 0;
-        for (let i = 0; i < length; i++) {
-          lastNoise = lastNoise * 0.84 + (Math.random() * 2 - 1) * 0.16;
-          noise[i] = lastNoise;
-        }
-        const fadeLen = Math.floor(sampleRate * 0.08);
-        for (let i = 0; i < fadeLen; i++) {
-          const t = i / fadeLen;
-          const end = length - fadeLen + i;
-          const blended = noise[end] * (1 - t) + noise[i] * t;
-          noise[i] = blended;
-          noise[end] = blended;
-        }
-
-        for (let i = 0; i < length; i++) {
-          const t = i / sampleRate;
-          let sample = 0;
-          for (let h = 0; h < harmonics.length; h++) {
-            const f = quantizeFreq(baseFreq * harmonics[h][0], duration);
-            sample += Math.sin(2 * Math.PI * f * t) * harmonics[h][1];
+      function disposeSourceEntry(entry) {
+        if (!entry || entry.disposed) return;
+        entry.disposed = true;
+        try { entry.source.stop(); } catch (_) {}
+        try { entry.source.disconnect(); } catch (_) {}
+        if (entry.nodes) {
+          for (let i = 0; i < entry.nodes.length; i++) {
+            try { entry.nodes[i].disconnect(); } catch (_) {}
           }
-          sample *= 0.82 + 0.18 * Math.sin(2 * Math.PI * lopeFreq * t);
-          sample += noise[i] * (slot === 'idle' ? 0.14 : slot === 'low' ? 0.22 : 0.3);
-          sample = Math.tanh(sample * drive * 0.55);
-          if (turboFreq > 0) sample += Math.sin(2 * Math.PI * turboFreq * t) * (slot === 'high' ? 0.045 : 0.025);
-          data[i] = sample * 0.65;
         }
-        return buffer;
+        if (entry.onDispose) {
+          try { entry.onDispose(); } catch (_) {}
+        }
       }
 
-      function createFallbackBackfireBuffer(ctx, topology) {
-        const sampleRate = ctx.sampleRate;
-        const duration = 0.65;
-        const length = Math.floor(sampleRate * duration);
-        const buffer = ctx.createBuffer(1, length, sampleRate);
-        const data = buffer.getChannelData(0);
-        const pops = topology === 'v8-biturbo' ? [0.0, 0.09, 0.21, 0.34] : topology === 'v10' ? [0.0, 0.075, 0.16] : [0.0, 0.085, 0.19];
+      function isPrimaryPlayingEntry(item) {
+        if (!item) return false;
+        return (idleTrack.currentGrain && idleTrack.currentGrain.entry === item) ||
+               (throttleTrack.currentSegment && throttleTrack.currentSegment.entry === item) ||
+               (decelTrack.currentSegment && decelTrack.currentSegment.entry === item);
+      }
 
-        let lp = 0;
-        for (let i = 0; i < length; i++) {
-          const t = i / sampleRate;
-          let val = 0;
-          for (let p = 0; p < pops.length; p++) {
-            const dt = t - pops[p];
-            if (dt >= 0 && dt < 0.22) {
-              const thump = Math.sin(2 * Math.PI * (95 - dt * 180) * dt) * Math.exp(-dt * 28);
-              const crackleEnv = Math.exp(-dt * 42);
-              lp = lp * 0.55 + (Math.random() * 2 - 1) * 0.45;
-              val += (thump * 0.85 + lp * crackleEnv * 1.4) * Math.pow(0.76, p);
+      function pruneActiveSources(ctx, reserveSlots = 0) {
+        const now = ctx ? ctx.currentTime : 0;
+        for (let i = activeSources.length - 1; i >= 0; i--) {
+          const item = activeSources[i];
+          if (item.disposed || item.ended || (ctx && now >= item.stopAt + 0.02)) {
+            disposeSourceEntry(item);
+            activeSources.splice(i, 1);
+          }
+        }
+        const limit = Math.max(2, MAX_ACTIVE_SOURCES - reserveSlots);
+        while (activeSources.length > limit) {
+          let evictIdx = activeSources.findIndex((x) => !isPrimaryPlayingEntry(x));
+          if (evictIdx === -1) evictIdx = 0;
+          const oldest = activeSources.splice(evictIdx, 1)[0];
+          disposeSourceEntry(oldest);
+        }
+      }
+
+      function registerActiveSource(ctx, source, nodes, stopAt, tag, onDispose = null) {
+        pruneActiveSources(ctx, 1);
+        const entry = { source, nodes, stopAt, tag, ended: false, disposed: false, onDispose };
+        source.onended = () => {
+          entry.ended = true;
+          const idx = activeSources.indexOf(entry);
+          if (idx !== -1) activeSources.splice(idx, 1);
+          disposeSourceEntry(entry);
+        };
+        activeSources.push(entry);
+        return entry;
+      }
+
+      function clearAllActiveSources() {
+        for (let i = activeSources.length - 1; i >= 0; i--) disposeSourceEntry(activeSources[i]);
+        activeSources = [];
+      }
+
+      let audioCtx = null, decodedBuffer = null, mixBusNode = null, lowShelfNode = null, filterNode = null, masterGainNode = null, compressorNode = null, schedulerTimer = null;
+      let waveformPeaks = null, audioDuration = 0, currentFileName = '';
+
+      function ensureAudioContext() {
+        if (!audioCtx) { const Ctx = window.AudioContext || window.webkitAudioContext; audioCtx = new Ctx(); }
+        return audioCtx;
+      }
+      async function resumeAudioContextIfSuspended() {
+        const ctx = ensureAudioContext();
+        if (ctx.state === 'suspended') { try { await ctx.resume(); } catch (_) {} }
+        return ctx;
+      }
+
+      let idleSamplePos = 0.5, idleSliceStart = 0.375, sliceDur = GRAIN_DURATION;
+      const gearConfig = {
+        1: { startTime: 0.5, endTime: 2.5 }, 2: { startTime: 0.5, endTime: 2.5 },
+        3: { startTime: 0.5, endTime: 2.5 }, 4: { startTime: 0.5, endTime: 2.5 },
+        5: { startTime: 0.5, endTime: 2.5 }, 6: { startTime: 0.5, endTime: 2.5 }
+      };
+      let editingGear = 1;
+      let decelStartTime = 1.0, decelEndTime = 2.5;
+      let popTime = 0.5;
+      let popTimeouts = [];
+
+      function cancelPendingPops() {
+        for (let i = 0; i < popTimeouts.length; i++) clearTimeout(popTimeouts[i]);
+        popTimeouts = [];
+      }
+
+      function savePresetToStorage() {
+        if (!decodedBuffer) return;
+        try {
+          const data = {
+            idleSamplePos,
+            gearConfig,
+            decelStartTime,
+            decelEndTime,
+            popTime,
+            accelSensitivity
+          };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+          showToast('已儲存目前的怠速、1~6 檔、回油與放炮秒數設定！');
+        } catch (_) {}
+      }
+
+      function loadPresetFromStorage() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return false;
+          const data = JSON.parse(raw);
+          if (!data || !data.gearConfig) return false;
+          for (let g = 1; g <= 6; g++) {
+            if (data.gearConfig[g]) {
+              setGearRange(g, data.gearConfig[g].startTime, data.gearConfig[g].endTime);
             }
           }
-          data[i] = Math.tanh(val * 1.6) * 0.85;
+          if (typeof data.idleSamplePos === 'number') setIdleSamplePosition(data.idleSamplePos);
+          if (typeof data.decelStartTime === 'number' && typeof data.decelEndTime === 'number') {
+            setDecelRange(data.decelStartTime, data.decelEndTime);
+          }
+          if (typeof data.popTime === 'number') setPopTime(data.popTime);
+          if (typeof data.accelSensitivity === 'number') {
+            accelSensitivity = clamp(data.accelSensitivity, 0.5, 2.0);
+            accelSlider.value = accelSensitivity.toFixed(2);
+            accelDisplay.textContent = `${accelSensitivity.toFixed(2)}x`;
+          }
+          return true;
+        } catch (_) {
+          return false;
         }
-        return buffer;
       }
 
-      // 將任意一段實車錄音，切割成「首尾無接縫交叉淡化」的迴圈 Buffer 或回火單次 Buffer
-      function extractSeamlessSlice(ctx, sourceBuffer, startSec, isBackfire) {
-        const sr = sourceBuffer.sampleRate;
-        const srcData = sourceBuffer.getChannelData(0);
-        const maxStart = Math.max(0, sourceBuffer.duration - 0.5);
-        const safeStart = clamp(startSec, 0, maxStart);
-        const startIdx = Math.floor(safeStart * sr);
+      savePresetBtn.addEventListener('click', (e) => { e.currentTarget.blur(); savePresetToStorage(); });
 
-        if (isBackfire) {
-          const len = Math.min(Math.floor(0.65 * sr), srcData.length - startIdx);
-          const out = ctx.createBuffer(1, Math.max(1024, len), sr);
-          const d = out.getChannelData(0);
-          const fadeOut = Math.floor(0.08 * sr);
-          for (let i = 0; i < len; i++) {
-            let gain = 1;
-            if (i > len - fadeOut) gain = (len - i) / fadeOut;
-            d[i] = srcData[startIdx + i] * gain;
+      // ===== 軌道 A：怠速 0.25s 微切片雙緩衝 =====
+      const idleTrack = {
+        outputGain: null, rate: TRACK_A_MIN_RATE, sliceStart: 0, activeGrains: [], currentGrain: null, nextGrainTime: 0, isRunningTrack: false,
+        init(ctx, dest, s, g, r) {
+          this.cleanup();
+          this.outputGain = ctx.createGain(); this.outputGain.gain.value = g; this.outputGain.connect(dest);
+          this.sliceStart = s; this.rate = r; this.currentGrain = null; this.isRunningTrack = true;
+          this.nextGrainTime = ctx.currentTime + 0.015; this.schedule(ctx);
+        },
+        ensurePlaying(ctx) {
+          if (!this.outputGain || this.isRunningTrack) return;
+          this.isRunningTrack = true; this.currentGrain = null; this.nextGrainTime = ctx.currentTime + 0.01; this.schedule(ctx);
+        },
+        stopSegments() {
+          this.isRunningTrack = false;
+          for (let i = this.activeGrains.length - 1; i >= 0; i--) {
+            const g = this.activeGrains[i];
+            if (g.entry) disposeSourceEntry(g.entry);
+            const idx = activeSources.indexOf(g.entry); if (idx !== -1) activeSources.splice(idx, 1);
           }
-          return out;
-        }
-
-        const desiredLoop = Math.min(1.6, Math.max(0.55, (sourceBuffer.duration - safeStart) * 0.85));
-        const totalSamples = Math.floor(desiredLoop * sr);
-        const fadeSamples = Math.min(Math.floor(0.12 * sr), Math.floor(totalSamples * 0.25));
-        const out = ctx.createBuffer(1, totalSamples, sr);
-        const d = out.getChannelData(0);
-
-        for (let i = 0; i < totalSamples; i++) {
-          const headIdx = Math.min(srcData.length - 1, startIdx + i);
-          if (i < fadeSamples && startIdx + totalSamples + i < srcData.length) {
-            const tailIdx = startIdx + totalSamples + i;
-            const t = i / fadeSamples;
-            d[i] = srcData[tailIdx] * Math.cos(t * Math.PI * 0.5) + srcData[headIdx] * Math.sin(t * Math.PI * 0.5);
+          this.activeGrains = []; this.currentGrain = null;
+        },
+        updateRate(r) {
+          this.rate = r;
+          for (let i = this.activeGrains.length - 1; i >= 0; i--) {
+            const g = this.activeGrains[i];
+            if (!g.entry || g.entry.disposed) { this.activeGrains.splice(i, 1); continue; }
+            g.source.playbackRate.value = r;
+          }
+        },
+        schedule(ctx) {
+          if (!ctx || !decodedBuffer || !this.outputGain || !this.isRunningTrack) return;
+          const now = ctx.currentTime;
+          if (this.currentGrain && (!this.currentGrain.entry || this.currentGrain.entry.disposed)) this.currentGrain = null;
+          if (this.currentGrain) {
+            if (now > this.currentGrain.lastBufCheckTime) {
+              this.currentGrain.bufRemaining -= (now - this.currentGrain.lastBufCheckTime) * this.rate;
+              this.currentGrain.lastBufCheckTime = now;
+            }
+            const estWall = sliceDur / Math.max(0.5, this.rate), targetOvl = Math.min(OVERLAP_SEC, estWall * 0.44);
+            const wallLeft = Math.max(0, this.currentGrain.bufRemaining / Math.max(0.5, this.rate));
+            if (wallLeft <= targetOvl + 0.025) {
+              const ovl = clamp(Math.min(targetOvl, wallLeft - 0.004), 0.015, OVERLAP_SEC);
+              const tStart = Math.max(now + 0.002, Math.min(this.nextGrainTime, now + Math.max(0.002, wallLeft - ovl - 0.004)));
+              this.spawnGrain(ctx, tStart, ovl);
+            }
+          } else if (this.nextGrainTime <= now + 0.04) {
+            this.spawnGrain(ctx, Math.max(now + 0.005, this.nextGrainTime), OVERLAP_SEC);
+          }
+        },
+        spawnGrain(ctx, startTime, overlap) {
+          const source = ctx.createBufferSource(); source.buffer = decodedBuffer; source.loop = false; source.playbackRate.value = this.rate;
+          const inGain = ctx.createGain(), outGain = ctx.createGain();
+          source.connect(inGain); inGain.connect(outGain); outGain.connect(this.outputGain);
+          const maxPlay = Math.min(sliceDur, Math.max(0.05, audioDuration - this.sliceStart));
+          const expWall = maxPlay / this.rate, safeOvl = Math.min(overlap, expWall * 0.44), safeStop = startTime + expWall + 0.04;
+          const grainObj = { source, inGain, outGain, bufRemaining: maxPlay, lastBufCheckTime: startTime, entry: null };
+          grainObj.entry = registerActiveSource(ctx, source, [inGain, outGain], safeStop, 'idle', () => {
+            const idx = this.activeGrains.indexOf(grainObj); if (idx !== -1) this.activeGrains.splice(idx, 1);
+            if (this.currentGrain === grainObj) this.currentGrain = null;
+          });
+          if (!this.currentGrain) {
+            inGain.gain.setValueAtTime(0, startTime); inGain.gain.setValueCurveAtTime(fadeInCurve, startTime, Math.min(0.045, safeOvl));
+            outGain.gain.setValueAtTime(1, startTime); source.start(startTime, this.sliceStart, maxPlay); source.stop(safeStop);
+            this.currentGrain = grainObj; this.activeGrains.push(grainObj); this.nextGrainTime = startTime + Math.max(0.03, expWall - safeOvl);
           } else {
-            d[i] = srcData[headIdx];
+            inGain.gain.setValueAtTime(0, startTime); inGain.gain.setValueCurveAtTime(fadeInCurve, startTime, safeOvl);
+            outGain.gain.setValueAtTime(1, startTime); source.start(startTime, this.sliceStart, maxPlay); source.stop(safeStop);
+            const prev = this.currentGrain;
+            prev.outGain.gain.setValueCurveAtTime(fadeOutCurve, startTime, safeOvl); prev.outGain.gain.setValueAtTime(0, startTime + safeOvl);
+            prev.entry.stopAt = startTime + safeOvl + 0.012; try { prev.source.stop(prev.entry.stopAt); } catch (_) {}
+            this.currentGrain = grainObj; this.activeGrains.push(grainObj); this.nextGrainTime = startTime + Math.max(0.03, expWall - safeOvl);
           }
-        }
-        return out;
-      }
+        },
+        cleanup() { this.stopSegments(); if (this.outputGain) { try { this.outputGain.disconnect(); } catch (_) {} this.outputGain = null; } }
+      };
 
-      // 自動分析整段錄音的能量分佈，自動找出 5 個轉速段落時間點
-      function analyzeAutoSlicePoints(sourceBuffer) {
-        const sr = sourceBuffer.sampleRate;
-        const data = sourceBuffer.getChannelData(0);
-        const winSize = Math.floor(sr * 0.25);
-        const step = Math.floor(sr * 0.1);
-        const frames = [];
-
-        for (let i = 0; i + winSize < data.length; i += step) {
-          let sum = 0;
-          for (let j = 0; j < winSize; j += 4) sum += data[i + j] * data[i + j];
-          frames.push({ time: i / sr, rms: Math.sqrt(sum / (winSize / 4)) });
-        }
-
-        if (frames.length < 5) {
-          const d = sourceBuffer.duration;
-          return { idle: 0, low: d * 0.2, mid: d * 0.45, high: d * 0.7, backfire: Math.max(0, d - 0.7) };
-        }
-
-        const maxRms = Math.max(...frames.map((f) => f.rms)) || 1;
-        const active = frames.filter((f) => f.rms > maxRms * 0.08 && f.time < sourceBuffer.duration - 0.6);
-        const pool = active.length >= 4 ? active : frames;
-        const sorted = [...pool].sort((a, b) => a.rms - b.rms);
-
-        const pickAt = (q) => sorted[Math.min(sorted.length - 1, Math.floor((sorted.length - 1) * q))].time;
-
-        // 找峰值後能量驟降點作為 backfire
-        let backfireTime = Math.max(0, sourceBuffer.duration - 0.7);
-        let bestDrop = 0;
-        for (let i = 2; i < frames.length - 2; i++) {
-          const drop = frames[i - 1].rms - frames[i + 1].rms;
-          if (frames[i - 1].rms > maxRms * 0.55 && drop > bestDrop) {
-            bestDrop = drop;
-            backfireTime = frames[i].time;
-          }
-        }
-
+      function createRangeLoopTrack(tag, getRangeFn) {
         return {
-          idle: pickAt(0.1),
-          low: pickAt(0.35),
-          mid: pickAt(0.65),
-          high: pickAt(0.92),
-          backfire: backfireTime,
-        };
-      }
+          outputGain: null, rate: 1.0, activeSegments: [], currentSegment: null, isActivePlaying: false, lastSwitchMs: 0,
+          init(ctx, dest) { this.cleanup(); this.outputGain = ctx.createGain(); this.outputGain.gain.value = 0; this.outputGain.connect(dest); this.isActivePlaying = false; },
+          startRange(ctx, offsetOverride = null, fadeTime = 0.04, bypassDebounce = false) {
+            if (!ctx || !decodedBuffer || !this.outputGain) return;
+            const nowMs = performance.now();
+            if (!bypassDebounce && (nowMs - this.lastSwitchMs < SWITCH_DEBOUNCE_MS)) return;
+            this.lastSwitchMs = nowMs;
 
-      function audioBufferToWavArrayBuffer(audioBuffer) {
-        const samples = audioBuffer.getChannelData(0);
-        const sampleRate = audioBuffer.sampleRate;
-        const dataSize = samples.length * 2;
-        const ab = new ArrayBuffer(44 + dataSize);
-        const view = new DataView(ab);
-        const writeStr = (off, str) => { for (let i = 0; i < str.length; i++) view.setUint8(off + i, str.charCodeAt(i)); };
+            const { startTime: tStart, endTime: tEnd } = getRangeFn();
+            const startAt = ctx.currentTime + 0.003;
+            const safeOffset = clamp(offsetOverride !== null ? offsetOverride : tStart, tStart, Math.max(tStart, tEnd - 0.10));
+            const playBufLen = Math.max(0.10, tEnd - safeOffset);
 
-        writeStr(0, 'RIFF'); view.setUint32(4, 36 + dataSize, true);
-        writeStr(8, 'WAVE'); writeStr(12, 'fmt ');
-        view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
-        view.setUint32(24, sampleRate, true); view.setUint32(28, sampleRate * 2, true);
-        view.setUint16(32, 2, true); view.setUint16(34, 16, true);
-        writeStr(36, 'data'); view.setUint32(40, dataSize, true);
+            const source = ctx.createBufferSource(); source.buffer = decodedBuffer; source.loop = false; source.playbackRate.value = this.rate;
+            const inGain = ctx.createGain(), outGain = ctx.createGain();
+            source.connect(inGain); inGain.connect(outGain); outGain.connect(this.outputGain);
 
-        for (let i = 0; i < samples.length; i++) {
-          view.setInt16(44 + i * 2, Math.round(clamp(samples[i], -1, 1) * 32767), true);
-        }
-        return ab;
-      }
+            const safeFade = Math.min(fadeTime, (playBufLen / this.rate) * 0.42);
+            const safeStop = startAt + (playBufLen / this.rate) + 0.04;
 
-      class EngineAudioEngine {
-        constructor(onStatusChange) {
-          this.ctx = null;
-          this.masterGain = null;
-          this.engineLoadGain = null;
-          this.throttleFilter = null;
-          this.compressor = null;
-          this.analyser = null;
-          this.layerGains = new Map();
-          this.layerSources = new Map();
-          this.buffers = new Map();
-          this.slotStatuses = new Map();
-          this.currentCar = null;
-          this.isRunning = false;
-          this.volume = 0.8;
-          this.loadGeneration = 0;
-          this.lastBackfireTime = 0;
-          this.onStatusChange = onStatusChange;
-        }
-
-        ensureContextSync() {
-          if (!this.ctx) {
-            const AudioCtx = window.AudioContext || window.webkitAudioContext;
-            this.ctx = new AudioCtx();
-
-            this.compressor = this.ctx.createDynamicsCompressor();
-            this.compressor.threshold.value = -10;
-            this.compressor.knee.value = 12;
-            this.compressor.ratio.value = 4;
-            this.compressor.attack.value = 0.003;
-            this.compressor.release.value = 0.15;
-
-            this.throttleFilter = this.ctx.createBiquadFilter();
-            this.throttleFilter.type = 'lowpass';
-            this.throttleFilter.frequency.value = 2800;
-            this.throttleFilter.Q.value = 0.9;
-
-            this.engineLoadGain = this.ctx.createGain();
-            this.engineLoadGain.gain.value = 0.85;
-
-            this.masterGain = this.ctx.createGain();
-            this.masterGain.gain.value = this.volume;
-
-            this.analyser = this.ctx.createAnalyser();
-            this.analyser.fftSize = 256;
-            this.analyser.smoothingTimeConstant = 0.75;
-
-            LOOP_SLOTS.forEach(({ slot }) => {
-              const g = this.ctx.createGain();
-              g.gain.value = slot === 'idle' ? 1 : 0;
-              g.connect(this.throttleFilter);
-              this.layerGains.set(slot, g);
+            const seg = { source, inGain, outGain, startOffset: safeOffset, totalBufLen: playBufLen, bufRemaining: playBufLen, lastBufCheckTime: startAt, entry: null };
+            seg.entry = registerActiveSource(ctx, source, [inGain, outGain], safeStop, tag, () => {
+              const idx = this.activeSegments.indexOf(seg); if (idx !== -1) this.activeSegments.splice(idx, 1);
+              if (this.currentSegment === seg) this.currentSegment = null;
             });
 
-            this.throttleFilter.connect(this.engineLoadGain);
-            this.engineLoadGain.connect(this.compressor);
-            this.compressor.connect(this.masterGain);
-            this.masterGain.connect(this.analyser);
-            this.analyser.connect(this.ctx.destination);
-          }
-          return this.ctx;
-        }
+            inGain.gain.setValueAtTime(0, startAt); inGain.gain.setValueCurveAtTime(fadeInCurve, startAt, safeFade); outGain.gain.setValueAtTime(1, startAt);
+            source.start(startAt, safeOffset, playBufLen); source.stop(safeStop);
 
-        async resumeIfNeeded() {
-          const ctx = this.ensureContextSync();
-          if (ctx.state === 'suspended') await ctx.resume();
-          return ctx;
-        }
-
-        async loadCarProfile(car) {
-          this.currentCar = car;
-          const gen = ++this.loadGeneration;
-          const ctx = this.ensureContextSync();
-
-          for (const item of ALL_SLOTS) {
-            // 1. 先從瀏覽器 IndexedDB 檢查是否有使用者儲存的自訂/切片音檔
-            const saved = await loadSampleFromDB(car.id, item.slot);
-            if (gen !== this.loadGeneration) return;
-            if (saved && saved.arrayBuffer) {
-              try {
-                const decoded = await ctx.decodeAudioData(saved.arrayBuffer.slice(0));
-                if (gen !== this.loadGeneration) return;
-                this.buffers.set(item.slot, decoded);
-                this.slotStatuses.set(item.slot, {
-                  slot: item.slot, fileName: item.fileName, customFileName: saved.fileName,
-                  source: 'custom', expectedPath: `${car.soundsPath}${item.fileName}`,
-                });
-                if (this.isRunning && item.slot !== 'backfire') this.restartSingleLoopLayer(item.slot);
-                continue;
-              } catch {}
+            if (this.currentSegment && this.currentSegment.entry && !this.currentSegment.entry.disposed) {
+              const prev = this.currentSegment;
+              const cutFade = Math.min(safeFade, Math.max(0.02, (prev.bufRemaining / Math.max(0.5, this.rate)) - 0.005));
+              prev.outGain.gain.setValueCurveAtTime(fadeOutCurve, startAt, cutFade); prev.outGain.gain.setValueAtTime(0, startAt + cutFade);
+              prev.entry.stopAt = startAt + cutFade + 0.012; try { prev.source.stop(prev.entry.stopAt); } catch (_) {}
             }
-
-            // 2. 在 http/https 下嘗試載入 /sounds/[carId]/[slot].mp3 或 .wav
-            let loadedBuffer = null;
-            let sourceType = 'synth';
-            let matchedUrl = `${car.soundsPath}${item.fileName}`;
-
-            if (window.location.protocol !== 'file:') {
-              for (const ext of ['mp3', 'wav']) {
-                const tryUrl = `${car.soundsPath}${item.slot}.${ext}`;
-                try {
-                  const res = await fetch(tryUrl);
-                  if (res.ok) {
-                    const ct = res.headers.get('content-type') || '';
-                    if (!ct.includes('text/html')) {
-                      const arr = await res.arrayBuffer();
-                      loadedBuffer = await ctx.decodeAudioData(arr);
-                      sourceType = 'file';
-                      matchedUrl = tryUrl;
-                      break;
-                    }
-                  }
-                } catch {}
+            this.currentSegment = seg; this.activeSegments.push(seg); this.isActivePlaying = true;
+          },
+          updateRate(r) {
+            this.rate = r;
+            for (let i = this.activeSegments.length - 1; i >= 0; i--) {
+              const s = this.activeSegments[i];
+              if (!s.entry || s.entry.disposed) { this.activeSegments.splice(i, 1); continue; }
+              s.source.playbackRate.value = r;
+            }
+          },
+          schedule(ctx) {
+            if (!ctx || !decodedBuffer || !this.outputGain || !this.isActivePlaying) return;
+            const now = ctx.currentTime, { startTime: tStart, endTime: tEnd } = getRangeFn();
+            if (this.currentSegment && (!this.currentSegment.entry || this.currentSegment.entry.disposed)) this.currentSegment = null;
+            if (this.currentSegment) {
+              const seg = this.currentSegment;
+              if (now > seg.lastBufCheckTime) { seg.bufRemaining -= (now - seg.lastBufCheckTime) * this.rate; seg.lastBufCheckTime = now; }
+              const curPlayPos = seg.startOffset + Math.max(0, seg.totalBufLen - seg.bufRemaining);
+              const effectiveBufLeft = Math.min(seg.bufRemaining, Math.max(0, tEnd - curPlayPos));
+              const rangeLen = Math.max(0.12, tEnd - tStart);
+              const loopTail = Math.min(TAIL_LOOP_SEC, Math.max(0.10, rangeLen * 0.5));
+              const xfadeBuf = Math.min(0.14, loopTail * 0.42);
+              const wallLeft = Math.max(0, effectiveBufLeft / Math.max(0.5, this.rate));
+              if (wallLeft <= (xfadeBuf / Math.max(0.5, this.rate)) + 0.025) {
+                const reentry = clamp(tEnd - loopTail, tStart, Math.max(tStart, tEnd - 0.10));
+                this.startRange(ctx, reentry, Math.min(0.14, Math.max(0.025, wallLeft - 0.005)), false);
               }
             }
-
-            if (gen !== this.loadGeneration) return;
-            if (!loadedBuffer) {
-              loadedBuffer = item.slot === 'backfire'
-                ? createFallbackBackfireBuffer(ctx, car.topology)
-                : createFallbackLoopBuffer(ctx, car.topology, item.slot);
-              sourceType = 'synth';
+          },
+          stopSegments() {
+            this.isActivePlaying = false;
+            for (let i = this.activeSegments.length - 1; i >= 0; i--) {
+              const s = this.activeSegments[i];
+              if (s.entry) disposeSourceEntry(s.entry);
+              const idx = activeSources.indexOf(s.entry); if (idx !== -1) activeSources.splice(idx, 1);
             }
-
-            this.buffers.set(item.slot, loadedBuffer);
-            this.slotStatuses.set(item.slot, {
-              slot: item.slot, fileName: item.fileName, source: sourceType, expectedPath: matchedUrl,
-            });
-            if (this.isRunning && item.slot !== 'backfire') this.restartSingleLoopLayer(item.slot);
+            this.activeSegments = []; this.currentSegment = null;
+          },
+          cleanup() { this.stopSegments(); if (this.outputGain) { try { this.outputGain.disconnect(); } catch (_) {} this.outputGain = null; } },
+          getCurrentPlayhead() {
+            if (!this.isActivePlaying || !this.currentSegment) return null;
+            const { startTime: tStart, endTime: tEnd } = getRangeFn();
+            return clamp(this.currentSegment.startOffset + Math.max(0, this.currentSegment.totalBufLen - this.currentSegment.bufRemaining), tStart, tEnd);
           }
-          this.emitStatuses();
-        }
-
-        async uploadCustomSample(slot, file) {
-          if (!this.currentCar) return;
-          const ctx = await this.resumeIfNeeded();
-          const rawBuf = await file.arrayBuffer();
-          const decoded = await ctx.decodeAudioData(rawBuf.slice(0));
-          await saveSampleToDB(this.currentCar.id, slot, rawBuf, file.name);
-          this.applyCustomBuffer(slot, decoded, file.name);
-        }
-
-        async setSlicedBuffer(slot, audioBuffer, labelName) {
-          if (!this.currentCar) return;
-          const wavAb = audioBufferToWavArrayBuffer(audioBuffer);
-          await saveSampleToDB(this.currentCar.id, slot, wavAb, labelName);
-          this.applyCustomBuffer(slot, audioBuffer, labelName);
-        }
-
-        async loadCustomUrl(slot, url) {
-          if (!this.currentCar) return;
-          const ctx = await this.resumeIfNeeded();
-          const res = await fetch(url);
-          if (!res.ok) throw new Error('HTTP ' + res.status);
-          const rawBuf = await res.arrayBuffer();
-          const decoded = await ctx.decodeAudioData(rawBuf.slice(0));
-          const shortName = url.split('/').pop().split('?')[0] || '遠端音檔';
-          await saveSampleToDB(this.currentCar.id, slot, rawBuf, shortName);
-          this.applyCustomBuffer(slot, decoded, shortName);
-        }
-
-        applyCustomBuffer(slot, buffer, fileName) {
-          this.buffers.set(slot, buffer);
-          const prev = this.slotStatuses.get(slot);
-          this.slotStatuses.set(slot, {
-            slot, fileName: prev ? prev.fileName : `${slot}.mp3`,
-            customFileName: fileName, source: 'custom',
-            expectedPath: prev ? prev.expectedPath : `${this.currentCar.soundsPath}${slot}.mp3`,
-          });
-          this.emitStatuses();
-          if (this.isRunning && slot !== 'backfire') this.restartSingleLoopLayer(slot);
-        }
-
-        async resetSlotToDefault(slot) {
-          if (!this.currentCar) return;
-          await deleteSampleFromDB(this.currentCar.id, slot);
-          await this.loadCarProfile(this.currentCar);
-        }
-
-        async previewSlot(slot) {
-          const ctx = await this.resumeIfNeeded();
-          const buf = this.buffers.get(slot);
-          if (!buf || !this.compressor) return;
-          const src = ctx.createBufferSource();
-          src.buffer = buf;
-          const g = ctx.createGain();
-          g.gain.setValueAtTime(0.01, ctx.currentTime);
-          g.gain.linearRampToValueAtTime(0.8, ctx.currentTime + 0.04);
-          if (slot !== 'backfire') {
-            src.loop = true;
-            src.connect(g); g.connect(this.compressor);
-            src.start();
-            const stopAt = ctx.currentTime + 1.35;
-            g.gain.setValueAtTime(0.8, stopAt - 0.15);
-            g.gain.linearRampToValueAtTime(0.001, stopAt);
-            src.stop(stopAt);
-          } else {
-            src.connect(g); g.connect(this.compressor);
-            src.start();
-          }
-        }
-
-        exportSlotWav(slot) {
-          const buf = this.buffers.get(slot);
-          if (!buf || !this.currentCar) return;
-          const ab = audioBufferToWavArrayBuffer(buf);
-          const blob = new Blob([ab], { type: 'audio/wav' });
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = `${this.currentCar.id}-${slot}.wav`;
-          a.click();
-          setTimeout(() => URL.revokeObjectURL(url), 1000);
-        }
-
-        async startEngine() {
-          const ctx = await this.resumeIfNeeded();
-          if (this.isRunning) return;
-          this.isRunning = true;
-          LOOP_SLOTS.forEach(({ slot }) => this.restartSingleLoopLayer(slot));
-          if (this.masterGain) {
-            const now = ctx.currentTime;
-            this.masterGain.gain.cancelScheduledValues(now);
-            this.masterGain.gain.setValueAtTime(0.001, now);
-            this.masterGain.gain.linearRampToValueAtTime(this.volume, now + 0.18);
-          }
-        }
-
-        stopEngine() {
-          this.isRunning = false;
-          this.layerSources.forEach((src) => {
-            try { src.stop(); src.disconnect(); } catch {}
-          });
-          this.layerSources.clear();
-        }
-
-        restartSingleLoopLayer(slot) {
-          if (!this.ctx) return;
-          const oldSrc = this.layerSources.get(slot);
-          if (oldSrc) {
-            try { oldSrc.stop(); oldSrc.disconnect(); } catch {}
-            this.layerSources.delete(slot);
-          }
-          const buf = this.buffers.get(slot);
-          const gainNode = this.layerGains.get(slot);
-          if (!buf || !gainNode) return;
-          const src = this.ctx.createBufferSource();
-          src.buffer = buf;
-          src.loop = true;
-          src.connect(gainNode);
-          src.start(0);
-          this.layerSources.set(slot, src);
-        }
-
-        updateTelemetry(rpm, throttle, redline, limiterCut) {
-          const w = { idle: 0, low: 0, mid: 0, high: 0 };
-          if (rpm <= 1000) w.idle = 1;
-          else if (rpm <= 2500) {
-            const t = (rpm - 1000) / 1500;
-            w.idle = Math.cos((t * Math.PI) / 2); w.low = Math.sin((t * Math.PI) / 2);
-          } else if (rpm <= 5000) {
-            const t = (rpm - 2500) / 2500;
-            w.low = Math.cos((t * Math.PI) / 2); w.mid = Math.sin((t * Math.PI) / 2);
-          } else if (rpm <= 7500) {
-            const t = (rpm - 5000) / 2500;
-            w.mid = Math.cos((t * Math.PI) / 2); w.high = Math.sin((t * Math.PI) / 2);
-          } else w.high = 1;
-
-          const telemetry = LOOP_SLOTS.map(({ slot, anchorRpm }) => {
-            const gain = w[slot];
-            const playbackRate = clamp(rpm / anchorRpm, 0.85, 1.25);
-            if (this.ctx && this.isRunning) {
-              const now = this.ctx.currentTime;
-              const gn = this.layerGains.get(slot);
-              const src = this.layerSources.get(slot);
-              if (gn) gn.gain.setTargetAtTime(gain, now, 0.024);
-              if (src) src.playbackRate.setTargetAtTime(playbackRate, now, 0.024);
-            }
-            return { slot, gain, playbackRate };
-          });
-
-          if (this.ctx && this.isRunning && this.throttleFilter && this.engineLoadGain) {
-            const now = this.ctx.currentTime;
-            const rpmRatio = clamp(rpm / redline, 0, 1);
-            const targetFreq = clamp(1350 + rpmRatio * 3400 + throttle * (6500 + rpmRatio * 5500), 900, 15500);
-            this.throttleFilter.frequency.setTargetAtTime(targetFreq, now, 0.035);
-            const loadGain = (0.72 + throttle * 0.38) * (limiterCut ? 0.34 : 1.0);
-            this.engineLoadGain.gain.setTargetAtTime(loadGain, now, 0.015);
-          }
-          return telemetry;
-        }
-
-        triggerBackfire() {
-          if (!this.ctx || !this.isRunning || !this.compressor) return false;
-          const nowMs = performance.now();
-          if (nowMs - this.lastBackfireTime < 380) return false;
-          const buf = this.buffers.get('backfire');
-          if (!buf) return false;
-          this.lastBackfireTime = nowMs;
-          const src = this.ctx.createBufferSource();
-          src.buffer = buf;
-          src.playbackRate.value = 0.94 + Math.random() * 0.14;
-          const g = this.ctx.createGain();
-          g.gain.value = 0.92;
-          src.connect(g); g.connect(this.compressor);
-          src.start();
-          return true;
-        }
-
-        setVolume(vol) {
-          this.volume = clamp(vol, 0, 1);
-          if (this.ctx && this.masterGain && this.isRunning) {
-            this.masterGain.gain.setTargetAtTime(this.volume, this.ctx.currentTime, 0.03);
-          }
-        }
-
-        getFrequencyData(target) {
-          if (this.analyser && this.isRunning) this.analyser.getByteFrequencyData(target);
-          else target.fill(0);
-        }
-
-        emitStatuses() {
-          if (!this.onStatusChange) return;
-          const list = ALL_SLOTS.map((item) => this.slotStatuses.get(item.slot) || {
-            slot: item.slot, fileName: item.fileName, source: 'synth', expectedPath: '',
-          });
-          this.onStatusChange(list);
-        }
-      }
-
-      // ==================== UI 狀態與 DOM 綁定 ====================
-      let selectedCar = CAR_PROFILES[0];
-      let engineRunning = false;
-      let transmission = 'auto';
-      let slotStatuses = [];
-      let slicerSourceBuffer = null;
-      let slicerStartSec = 0;
-      const urlDrafts = {};
-
-      const physics = {
-        rpm: 0, speedKmh: 0, gear: 0,
-        throttleTarget: 0, throttleSmooth: 0, prevThrottleSmooth: 0,
-        brakeTarget: 0, brakeSmooth: 0,
-        limiterCutUntil: 0, shiftCutUntil: 0, lastAutoShiftAt: 0, backfireFlashUntil: 0,
-      };
-
-      const el = {
-        carCards: document.getElementById('carCards'),
-        shiftLights: document.getElementById('shiftLights'),
-        bgTrackArc: document.getElementById('bgTrackArc'),
-        redlineArc: document.getElementById('redlineArc'),
-        rpmArc: document.getElementById('rpmArc'),
-        ticksGroup: document.getElementById('ticksGroup'),
-        needleGroup: document.getElementById('needleGroup'),
-        needleLine: document.getElementById('needleLine'),
-        gearBox: document.getElementById('gearBox'),
-        speedVal: document.getElementById('speedVal'),
-        rpmVal: document.getElementById('rpmVal'),
-        limiterBadge: document.getElementById('limiterBadge'),
-        backfireBadge: document.getElementById('backfireBadge'),
-        layerMatrix: document.getElementById('layerMatrix'),
-        engineBtn: document.getElementById('engineBtn'),
-        engineBtnText: document.getElementById('engineBtnText'),
-        volumeSlider: document.getElementById('volumeSlider'),
-        spectrumCanvas: document.getElementById('spectrumCanvas'),
-        modeAutoBtn: document.getElementById('modeAutoBtn'),
-        modeManualBtn: document.getElementById('modeManualBtn'),
-        neutralBtn: document.getElementById('neutralBtn'),
-        downshiftBtn: document.getElementById('downshiftBtn'),
-        upshiftBtn: document.getElementById('upshiftBtn'),
-        brakePedal: document.getElementById('brakePedal'),
-        brakeFill: document.getElementById('brakeFill'),
-        gasPedal: document.getElementById('gasPedal'),
-        gasFill: document.getElementById('gasFill'),
-        openDrawerBtn: document.getElementById('openDrawerBtn'),
-        closeDrawerBtn: document.getElementById('closeDrawerBtn'),
-        drawerBackdrop: document.getElementById('drawerBackdrop'),
-        drawerCarName: document.getElementById('drawerCarName'),
-        drawerError: document.getElementById('drawerError'),
-        slotList: document.getElementById('slotList'),
-        synthBadge: document.getElementById('synthBadge'),
-        slicerDrop: document.getElementById('slicerDrop'),
-        slicerInput: document.getElementById('slicerInput'),
-        slicerFileLabel: document.getElementById('slicerFileLabel'),
-        slicerControls: document.getElementById('slicerControls'),
-        slicerCanvas: document.getElementById('slicerCanvas'),
-        slicerRange: document.getElementById('slicerRange'),
-        slicerTimeLabel: document.getElementById('slicerTimeLabel'),
-        slicerPreviewBtn: document.getElementById('slicerPreviewBtn'),
-        autoSliceBtn: document.getElementById('autoSliceBtn'),
-      };
-
-      const START_ANGLE = -132;
-      const END_ANGLE = 132;
-      const SWEEP = END_ANGLE - START_ANGLE;
-
-      function polar(cx, cy, r, deg) {
-        const rad = ((deg - 90) * Math.PI) / 180;
-        return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) };
-      }
-
-      function describeArc(cx, cy, r, startAngle, endAngle) {
-        const start = polar(cx, cy, r, endAngle);
-        const end = polar(cx, cy, r, startAngle);
-        const largeArc = endAngle - startAngle <= 180 ? '0' : '1';
-        return `M ${start.x} ${start.y} A ${r} ${r} 0 ${largeArc} 0 ${end.x} ${end.y}`;
-      }
-
-      for (let i = 0; i < 10; i++) {
-        const led = document.createElement('div');
-        led.className = 'shift-led';
-        el.shiftLights.appendChild(led);
-      }
-
-      LOOP_SLOTS.forEach(({ slot }) => {
-        const card = document.createElement('div');
-        card.className = 'layer-card';
-        card.innerHTML = `
-          <div class="layer-top">
-            <span class="layer-name">${slot.toUpperCase()}</span>
-            <span id="pitch-${slot}" class="layer-pitch">1.00x</span>
-          </div>
-          <div class="layer-bar-bg"><div id="bar-${slot}" class="layer-bar-fill"></div></div>
-          <div class="layer-meta">
-            <span id="gain-${slot}">音量 0%</span>
-            <span id="src-${slot}" style="color:#fbbf24">合成</span>
-          </div>
-        `;
-        el.layerMatrix.appendChild(card);
-      });
-
-      function renderTachometerStatic() {
-        el.bgTrackArc.setAttribute('d', describeArc(160, 160, 126, START_ANGLE, END_ANGLE));
-        const redStart = START_ANGLE + (selectedCar.redline / selectedCar.maxRpm) * SWEEP;
-        el.redlineArc.setAttribute('d', describeArc(160, 160, 126, redStart, END_ANGLE));
-
-        const majorCount = Math.floor(selectedCar.maxRpm / 1000);
-        const totalMinor = majorCount * 4;
-        let svgHtml = '';
-        for (let i = 0; i <= totalMinor; i++) {
-          const frac = i / totalMinor;
-          const angle = START_ANGLE + frac * SWEEP;
-          const isMajor = i % 4 === 0;
-          const tickRpm = frac * selectedCar.maxRpm;
-          const inRed = tickRpm >= selectedCar.redline;
-          const pOut = polar(160, 160, 114, angle);
-          const pIn = polar(160, 160, isMajor ? 100 : 107, angle);
-          const pTxt = polar(160, 160, 84, angle);
-          svgHtml += `<line x1="${pIn.x}" y1="${pIn.y}" x2="${pOut.x}" y2="${pOut.y}" stroke="${inRed ? '#EF4444' : isMajor ? '#E2E8F0' : '#475569'}" stroke-width="${isMajor ? 2.5 : 1.2}" stroke-linecap="round" />`;
-          if (isMajor) {
-            svgHtml += `<text x="${pTxt.x}" y="${pTxt.y}" fill="${inRed ? '#F87171' : '#94A3B8'}" font-size="12" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="ui-monospace, monospace">${Math.round(tickRpm / 1000)}</text>`;
-          }
-        }
-        el.ticksGroup.innerHTML = svgHtml;
-      }
-
-      function renderCarCards() {
-        el.carCards.innerHTML = '';
-        CAR_PROFILES.forEach((car) => {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'car-card' + (car.id === selectedCar.id ? ' active' : '');
-          btn.innerHTML = `
-            <div class="car-top">
-              <div>
-                <div class="car-brand">${car.brand}</div>
-                <div class="car-name">${car.name}</div>
-              </div>
-              <span class="redline-tag">紅線 ${car.redline.toLocaleString()} RPM</span>
-            </div>
-            <div class="car-engine">${car.engineType}</div>
-            <div class="car-desc">${car.description}</div>
-            <div class="car-path">音檔路徑：${car.soundsPath}</div>
-          `;
-          btn.onclick = () => selectCar(car);
-          el.carCards.appendChild(btn);
-        });
-      }
-
-      function updateGearButtons() {
-        el.neutralBtn.className = 'btn-gear' + (physics.gear === 0 ? ' neutral-on' : '');
-        el.downshiftBtn.disabled = !engineRunning || physics.gear <= 0;
-        el.upshiftBtn.disabled = !engineRunning || physics.gear >= 6;
-      }
-
-      function drawSlicerWaveform() {
-        if (!slicerSourceBuffer) return;
-        const canvas = el.slicerCanvas;
-        const ctx2d = canvas.getContext('2d');
-        const w = canvas.width;
-        const h = canvas.height;
-        const data = slicerSourceBuffer.getChannelData(0);
-        const step = Math.ceil(data.length / w);
-
-        ctx2d.clearRect(0, 0, w, h);
-        ctx2d.fillStyle = '#0f172a';
-        ctx2d.fillRect(0, 0, w, h);
-
-        // 高亮選取窗口 (約 1.6 秒)
-        const startX = (slicerStartSec / slicerSourceBuffer.duration) * w;
-        const winW = Math.max(10, (1.6 / slicerSourceBuffer.duration) * w);
-        ctx2d.fillStyle = 'rgba(6, 182, 212, 0.25)';
-        ctx2d.fillRect(startX, 0, winW, h);
-
-        ctx2d.fillStyle = '#38bdf8';
-        for (let x = 0; x < w; x++) {
-          let max = 0;
-          const base = x * step;
-          for (let j = 0; j < step && base + j < data.length; j += 8) {
-            const v = Math.abs(data[base + j]);
-            if (v > max) max = v;
-          }
-          const barH = Math.max(2, max * h * 0.9);
-          ctx2d.fillRect(x, (h - barH) / 2, 1, barH);
-        }
-
-        ctx2d.fillStyle = '#ef4444';
-        ctx2d.fillRect(startX, 0, 2, h);
-      }
-
-      function renderDrawerSlots() {
-        el.drawerCarName.textContent = `${selectedCar.brand} ${selectedCar.name}`;
-        el.slotList.innerHTML = '';
-
-        ALL_SLOTS.forEach((item) => {
-          const st = slotStatuses.find((s) => s.slot === item.slot) || { source: 'synth' };
-          const badgeClass = st.source === 'file' ? 'badge-file' : st.source === 'custom' ? 'badge-custom' : 'badge-synth';
-          const badgeText = st.source === 'file' ? '已載入實車音檔' : st.source === 'custom' ? '自訂上傳 / 已記憶' : '物理合成器運作中';
-
-          const card = document.createElement('div');
-          card.className = 'slot-card';
-          card.innerHTML = `
-            <div class="slot-top">
-              <div>
-                <div><span class="slot-title">${item.title}</span><code class="slot-file">${item.fileName}</code></div>
-                <div class="slot-hint">${item.hint}</div>
-                ${st.customFileName ? `<div class="slot-custom-name">目前來源：${st.customFileName}</div>` : ''}
-              </div>
-              <span class="badge ${badgeClass}">${badgeText}</span>
-            </div>
-            <div class="url-row">
-              <input class="url-input" type="url" placeholder="貼上 .mp3 / .wav 網址 (選填)..." value="${urlDrafts[item.slot] || ''}" />
-              <button class="btn-sm" type="button" data-action="url">載入網址</button>
-            </div>
-            <div class="slot-actions">
-              <span style="font-size:11px;color:#64748b">可直接拖曳獨立音檔至此</span>
-              <div class="slot-btns">
-                <button class="btn-sm" type="button" data-action="preview">▶ 試聽</button>
-                <button class="btn-sm" type="button" data-action="export">匯出 WAV</button>
-                ${st.source === 'custom' ? '<button class="btn-reset" type="button" data-action="reset">重設預設</button>' : ''}
-                <label class="btn-upload">上傳音檔<input type="file" accept=".mp3,.wav,.ogg,audio/*" style="display:none" /></label>
-              </div>
-            </div>
-          `;
-
-          const urlInput = card.querySelector('.url-input');
-          urlInput.addEventListener('input', (e) => { urlDrafts[item.slot] = e.target.value; });
-
-          card.querySelector('[data-action="url"]').onclick = async () => {
-            const url = (urlInput.value || '').trim();
-            if (!url) return;
-            el.drawerError.classList.remove('show');
-            try { await audio.loadCustomUrl(item.slot, url); }
-            catch {
-              el.drawerError.textContent = '無法讀取外部網址音檔（受 CORS 跨網域限制或格式不符），建議用本機切片器或拖曳上傳。';
-              el.drawerError.classList.add('show');
-            }
-          };
-
-          card.querySelector('[data-action="preview"]').onclick = () => audio.previewSlot(item.slot);
-          card.querySelector('[data-action="export"]').onclick = () => audio.exportSlotWav(item.slot);
-          const resetBtn = card.querySelector('[data-action="reset"]');
-          if (resetBtn) resetBtn.onclick = () => audio.resetSlotToDefault(item.slot);
-
-          const fileInput = card.querySelector('input[type="file"]');
-          const handleFile = async (file) => {
-            if (!file) return;
-            el.drawerError.classList.remove('show');
-            try { await audio.uploadCustomSample(item.slot, file); }
-            catch {
-              el.drawerError.textContent = `無法解碼「${file.name}」，請確認是否為有效的 .mp3 / .wav / .ogg 音訊。`;
-              el.drawerError.classList.add('show');
-            }
-          };
-          fileInput.onchange = (e) => { handleFile(e.target.files[0]); e.target.value = ''; };
-          card.ondragover = (e) => { e.preventDefault(); card.classList.add('dragover'); };
-          card.ondragleave = () => card.classList.remove('dragover');
-          card.ondrop = (e) => {
-            e.preventDefault(); card.classList.remove('dragover');
-            if (e.dataTransfer.files && e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
-          };
-
-          el.slotList.appendChild(card);
-        });
-      }
-
-      const audio = new EngineAudioEngine((statuses) => {
-        slotStatuses = statuses;
-        const synthCount = statuses.filter((s) => s.source === 'synth').length;
-        el.synthBadge.textContent = `合成 ${synthCount}`;
-        el.synthBadge.style.display = synthCount > 0 ? 'inline-block' : 'none';
-
-        LOOP_SLOTS.forEach(({ slot }) => {
-          const st = statuses.find((s) => s.slot === slot);
-          const srcEl = document.getElementById(`src-${slot}`);
-          if (!srcEl || !st) return;
-          if (st.source === 'file') { srcEl.textContent = '實車'; srcEl.style.color = '#34d399'; }
-          else if (st.source === 'custom') { srcEl.textContent = '自訂'; srcEl.style.color = '#22d3ee'; }
-          else { srcEl.textContent = '合成'; srcEl.style.color = '#fbbf24'; }
-        });
-        renderDrawerSlots();
-      });
-
-      // ==================== 實車錄音智慧切片器事件 ====================
-      async function loadMasterClipForSlicer(file) {
-        if (!file) return;
-        el.drawerError.classList.remove('show');
-        el.slicerFileLabel.textContent = `正在解碼 ${file.name}...`;
-        try {
-          const ctx = await audio.resumeIfNeeded();
-          const ab = await file.arrayBuffer();
-          slicerSourceBuffer = await ctx.decodeAudioData(ab);
-          slicerStartSec = 0;
-          const maxTime = Math.max(0.1, slicerSourceBuffer.duration - 0.6);
-          el.slicerRange.max = maxTime.toFixed(2);
-          el.slicerRange.value = '0';
-          el.slicerTimeLabel.textContent = '0.00s';
-          el.slicerFileLabel.textContent = `已載入：${file.name}（總長 ${slicerSourceBuffer.duration.toFixed(1)} 秒）`;
-          el.slicerControls.classList.add('show');
-          drawSlicerWaveform();
-        } catch {
-          el.slicerFileLabel.textContent = '點擊或拖曳整段實車錄音檔至此處（MP3 / WAV / MP4）';
-          el.drawerError.textContent = `無法解碼「${file.name}」，請確認是否為瀏覽器支援的 MP3 / WAV / MP4 音訊格式。`;
-          el.drawerError.classList.add('show');
-        }
-      }
-
-      el.slicerInput.onchange = (e) => { loadMasterClipForSlicer(e.target.files[0]); e.target.value = ''; };
-      el.slicerDrop.ondragover = (e) => { e.preventDefault(); el.slicerDrop.classList.add('dragover'); };
-      el.slicerDrop.ondragleave = () => el.slicerDrop.classList.remove('dragover');
-      el.slicerDrop.ondrop = (e) => {
-        e.preventDefault(); el.slicerDrop.classList.remove('dragover');
-        if (e.dataTransfer.files && e.dataTransfer.files[0]) loadMasterClipForSlicer(e.dataTransfer.files[0]);
-      };
-
-      el.slicerRange.oninput = (e) => {
-        slicerStartSec = parseFloat(e.target.value);
-        el.slicerTimeLabel.textContent = `${slicerStartSec.toFixed(2)}s`;
-        drawSlicerWaveform();
-      };
-
-      el.slicerCanvas.onclick = (e) => {
-        if (!slicerSourceBuffer) return;
-        const rect = el.slicerCanvas.getBoundingClientRect();
-        const frac = clamp((e.clientX - rect.left) / rect.width, 0, 1);
-        const maxTime = Math.max(0.1, slicerSourceBuffer.duration - 0.6);
-        slicerStartSec = clamp(frac * slicerSourceBuffer.duration, 0, maxTime);
-        el.slicerRange.value = slicerStartSec.toFixed(2);
-        el.slicerTimeLabel.textContent = `${slicerStartSec.toFixed(2)}s`;
-        drawSlicerWaveform();
-      };
-
-      el.slicerPreviewBtn.onclick = async () => {
-        if (!slicerSourceBuffer) return;
-        const ctx = await audio.resumeIfNeeded();
-        const sliceBuf = extractSeamlessSlice(ctx, slicerSourceBuffer, slicerStartSec, false);
-        const src = ctx.createBufferSource();
-        src.buffer = sliceBuf;
-        src.loop = true;
-        const g = ctx.createGain();
-        g.gain.value = 0.85;
-        src.connect(g); g.connect(ctx.destination);
-        src.start();
-        src.stop(ctx.currentTime + 1.5);
-      };
-
-      el.autoSliceBtn.onclick = async () => {
-        if (!slicerSourceBuffer) return;
-        const ctx = await audio.resumeIfNeeded();
-        const pts = analyzeAutoSlicePoints(slicerSourceBuffer);
-        for (const slot of ['idle', 'low', 'mid', 'high', 'backfire']) {
-          const t = pts[slot];
-          const sliced = extractSeamlessSlice(ctx, slicerSourceBuffer, t, slot === 'backfire');
-          await audio.setSlicedBuffer(slot, sliced, `自動切片 @ ${t.toFixed(1)}s`);
-        }
-      };
-
-      document.querySelectorAll('[data-assign]').forEach((btn) => {
-        btn.onclick = async () => {
-          if (!slicerSourceBuffer) return;
-          const slot = btn.getAttribute('data-assign');
-          const ctx = await audio.resumeIfNeeded();
-          const sliced = extractSeamlessSlice(ctx, slicerSourceBuffer, slicerStartSec, slot === 'backfire');
-          await audio.setSlicedBuffer(slot, sliced, `手動切片 @ ${slicerStartSec.toFixed(2)}s`);
         };
+      }
+
+      const throttleTrack = createRangeLoopTrack('throttle', () => gearConfig[getActiveThrottleGear()] || gearConfig[1]);
+      const decelTrack = createRangeLoopTrack('decel', () => ({ startTime: decelStartTime, endTime: decelEndTime }));
+
+      async function playSinglePop(volScale = 1.0) {
+        if (!decodedBuffer || audioDuration <= 0) return;
+        const ctx = await resumeAudioContextIfSuspended();
+        const offset = clamp(popTime, 0, Math.max(0, audioDuration - 0.05));
+        const dur = Math.min(POP_DUR, Math.max(0.05, audioDuration - offset));
+        const fade = Math.min(POP_FADE, dur * 0.35);
+
+        const src = ctx.createBufferSource(); src.buffer = decodedBuffer; src.loop = false; src.playbackRate.value = 1.0;
+        const g = ctx.createGain(), t = ctx.currentTime + 0.002, stopAt = t + dur + 0.015;
+        g.gain.setValueAtTime(0, t);
+        g.gain.linearRampToValueAtTime(volScale, t + fade);
+        g.gain.setValueAtTime(volScale, t + dur - fade);
+        g.gain.linearRampToValueAtTime(0, t + dur);
+
+        src.connect(g);
+        g.connect(compressorNode || ctx.destination);
+        registerActiveSource(ctx, src, [g], stopAt, 'pop');
+        src.start(t, offset, dur);
+        src.stop(stopAt);
+      }
+
+      function triggerExhaustPops() {
+        cancelPendingPops();
+        if (!isRunning || !decodedBuffer) return;
+        const count = 1 + Math.floor(Math.random() * 3);
+        let delayMs = 0;
+        for (let i = 0; i < count; i++) {
+          const vol = i === 0 ? 1.0 : (0.82 + Math.random() * 0.18);
+          const tid = setTimeout(() => {
+            if (isRunning && !isThrottlePressed && currentRpm > 1500) {
+              playSinglePop(vol);
+            }
+          }, delayMs);
+          popTimeouts.push(tid);
+          delayMs += 120 + Math.floor(Math.random() * 101);
+        }
+      }
+
+      let previewEntry = null, previewMode = null, previewStartAudioTime = 0, previewRangeStart = 0, previewRangeEnd = 0;
+
+      async function toggleRangePreview(mode) {
+        if (!decodedBuffer || audioDuration <= 0) return;
+        const wasSame = previewMode === mode;
+        stopRangePreview();
+        if (wasSame) return;
+
+        const ctx = await resumeAudioContextIfSuspended();
+        const cfg = mode === 'gear' ? gearConfig[editingGear] : { startTime: decelStartTime, endTime: decelEndTime };
+        const start = cfg.startTime, end = cfg.endTime, dur = Math.max(0.08, end - start), fade = Math.min(0.025, dur * 0.25);
+
+        const src = ctx.createBufferSource(); src.buffer = decodedBuffer; src.loop = false; src.playbackRate.value = 1.0;
+        const g = ctx.createGain(), t = ctx.currentTime + 0.005, stopAt = t + dur + 0.02;
+        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.95, t + fade);
+        g.gain.setValueAtTime(0.95, t + dur - fade); g.gain.linearRampToValueAtTime(0, t + dur);
+        src.connect(g); g.connect(compressorNode || ctx.destination);
+
+        previewMode = mode; previewStartAudioTime = t; previewRangeStart = start; previewRangeEnd = end;
+        if (mode === 'gear') { testGearRangeBtn.textContent = '停止試聽'; testGearRangeBtn.classList.add('playing'); }
+        else { testDecelRangeBtn.textContent = '停止試聽'; testDecelRangeBtn.classList.add('playing'); }
+
+        previewEntry = registerActiveSource(ctx, src, [g], stopAt, 'preview', () => {
+          if (previewMode === mode) {
+            previewMode = null; previewEntry = null;
+            testGearRangeBtn.textContent = '試聽該檔'; testGearRangeBtn.classList.remove('playing');
+            testDecelRangeBtn.textContent = '試聽回油聲'; testDecelRangeBtn.classList.remove('playing');
+          }
+        });
+        src.start(t, start, dur); src.stop(stopAt);
+      }
+
+      function stopRangePreview() {
+        previewMode = null;
+        testGearRangeBtn.textContent = '試聽該檔'; testGearRangeBtn.classList.remove('playing');
+        testDecelRangeBtn.textContent = '試聽回油聲'; testDecelRangeBtn.classList.remove('playing');
+        if (previewEntry) {
+          const e = previewEntry; previewEntry = null;
+          const idx = activeSources.indexOf(e); if (idx !== -1) activeSources.splice(idx, 1);
+          disposeSourceEntry(e);
+        }
+      }
+
+      testGearRangeBtn.addEventListener('click', (e) => { e.currentTarget.blur(); toggleRangePreview('gear'); });
+      testDecelRangeBtn.addEventListener('click', (e) => { e.currentTarget.blur(); toggleRangePreview('decel'); });
+      testPopBtn.addEventListener('click', (e) => { e.currentTarget.blur(); playSinglePop(1.0); showToast(`試聽放炮聲：${popTime.toFixed(2)} ~ ${Math.min(audioDuration, popTime + POP_DUR).toFixed(2)} 秒`); });
+
+      let driveMode = 'M';
+      let currentGear = 1, currentSpeed = 0;
+      let lastShiftMs = 0, lastDownshiftMs = 0;
+
+      let accelSensitivity = 1.0, isRunning = false, isThrottlePressed = false, prevThrottlePressed = false;
+      let currentRpm = 0, currentBoost = 0;
+      let currentRateA = TRACK_A_MIN_RATE, currentRateB = 1.0, currentRateC = DECEL_MIN_RATE;
+      let currentMixA = 1.0, currentMixB = 0.0, currentMixC = 0.0;
+      let currentFreq = IDLE_FILTER_HZ, currentGain = IDLE_GAIN;
+      let lastFrameTime = performance.now(), toastTimer = null, frameCounter = 0;
+
+      function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
+      function getActiveThrottleGear() { return driveMode === 'N' ? 1 : currentGear; }
+      function computeRateA(rpm) { return clamp(TRACK_A_MIN_RATE + clamp((rpm - IDLE_RPM) / 3100, 0, 1) * (TRACK_A_MAX_RATE - TRACK_A_MIN_RATE), TRACK_A_MIN_RATE, TRACK_A_MAX_RATE); }
+      function computeThrottleRate(rpm) { return clamp(THROTTLE_MIN_RATE + clamp((rpm - IDLE_RPM) / (LIMITER_RPM - IDLE_RPM), 0, 1) * (THROTTLE_MAX_RATE - THROTTLE_MIN_RATE), THROTTLE_MIN_RATE, THROTTLE_MAX_RATE); }
+      function computeDecelRate(rpm) { return clamp(DECEL_MIN_RATE + clamp((rpm - DECEL_TO_IDLE_RPM) / (LIMITER_RPM - DECEL_TO_IDLE_RPM), 0, 1) * (DECEL_MAX_RATE - DECEL_MIN_RATE), DECEL_MIN_RATE, DECEL_MAX_RATE); }
+      function computeTargetFilterFreq(rpm) { return IDLE_FILTER_HZ * Math.pow(MAX_FILTER_HZ / IDLE_FILTER_HZ, clamp((rpm - IDLE_RPM) / 6250, 0, 1)); }
+      function computeTargetGain(rpm) { return IDLE_GAIN + clamp((rpm - IDLE_RPM) / 6250, 0, 1) * (MAX_GAIN - IDLE_GAIN); }
+      function showToast(msg) { hintToast.textContent = msg; clearTimeout(toastTimer); toastTimer = setTimeout(() => { hintToast.textContent = ''; }, 2600); }
+
+      function refreshGearTabsUI() {
+        const activeG = getActiveThrottleGear();
+        gearTabBtns.forEach((btn) => {
+          const g = Number(btn.dataset.gear);
+          btn.classList.toggle('editing', g === editingGear);
+          btn.classList.toggle('driving-active', g === activeG);
+        });
+        editingGearTitle.textContent = `${editingGear} 檔`;
+        waveGearTag.textContent = `${editingGear} 檔`;
+
+        const cfg = gearConfig[editingGear];
+        if (decodedBuffer && audioDuration > 0) {
+          const minGap = Math.min(0.20, audioDuration * 0.2);
+          gearStartSlider.max = Math.max(0, audioDuration - minGap).toFixed(2);
+          gearStartNumber.max = gearStartSlider.max;
+          gearEndSlider.min = cfg.startTime.toFixed(2); gearEndSlider.max = audioDuration.toFixed(2);
+          gearEndNumber.min = cfg.startTime.toFixed(2); gearEndNumber.max = audioDuration.toFixed(2);
+        }
+        gearStartSlider.value = cfg.startTime; gearStartNumber.value = cfg.startTime.toFixed(2);
+        gearEndSlider.value = cfg.endTime; gearEndNumber.value = cfg.endTime.toFixed(2);
+        gearRangeSummary.textContent = `${editingGear}檔: ${cfg.startTime.toFixed(2)} ~ ${cfg.endTime.toFixed(2)} 秒`;
+        drawWaveform();
+      }
+
+      function setGearRange(gear, newStart, newEnd) {
+        if (!decodedBuffer || audioDuration <= 0) return;
+        const minGap = Math.min(0.20, audioDuration * 0.2);
+        const s = clamp(newStart, 0, Math.max(0, audioDuration - minGap));
+        const e = clamp(newEnd, s + minGap, audioDuration);
+        gearConfig[gear].startTime = Number(s.toFixed(2));
+        gearConfig[gear].endTime = Number(e.toFixed(2));
+        if (gear === editingGear) refreshGearTabsUI();
+      }
+
+      function setDecelRange(newStart, newEnd) {
+        if (!decodedBuffer || audioDuration <= 0) return;
+        const minGap = Math.min(0.20, audioDuration * 0.2);
+        const s = clamp(newStart, 0, Math.max(0, audioDuration - minGap));
+        const e = clamp(newEnd, s + minGap, audioDuration);
+        decelStartTime = Number(s.toFixed(2));
+        decelEndTime = Number(e.toFixed(2));
+        decelStartSlider.max = Math.max(0, audioDuration - minGap).toFixed(2);
+        decelStartNumber.max = decelStartSlider.max;
+        decelEndSlider.min = decelStartTime.toFixed(2); decelEndSlider.max = audioDuration.toFixed(2);
+        decelEndNumber.min = decelStartTime.toFixed(2); decelEndNumber.max = audioDuration.toFixed(2);
+        decelStartSlider.value = decelStartTime; decelStartNumber.value = decelStartTime.toFixed(2);
+        decelEndSlider.value = decelEndTime; decelEndNumber.value = decelEndTime.toFixed(2);
+        decelRangeSummary.textContent = `${decelStartTime.toFixed(2)} ~ ${decelEndTime.toFixed(2)} 秒`;
+        drawWaveform();
+      }
+
+      function setPopTime(t) {
+        if (!decodedBuffer || audioDuration <= 0) return;
+        popTime = Number(clamp(t, 0, Math.max(0, audioDuration - 0.05)).toFixed(2));
+        popTimeSlider.value = popTime;
+        popTimeDisplay.textContent = `${popTime.toFixed(2)} 秒`;
+        popRangeSummary.textContent = `${popTime.toFixed(2)} ~ ${Math.min(audioDuration, popTime + POP_DUR).toFixed(2)} 秒`;
+        drawWaveform();
+      }
+
+      gearTabBtns.forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.currentTarget.blur();
+          stopRangePreview();
+          editingGear = Number(btn.dataset.gear);
+          refreshGearTabsUI();
+        });
       });
 
-      // ==================== 駕駛操作邏輯 ====================
-      async function toggleEngine() {
-        if (!engineRunning) {
-          await audio.startEngine();
-          engineRunning = true;
-          physics.rpm = Math.min(selectedCar.redline * 0.36, selectedCar.idleRpm + 1600);
-          el.engineBtn.classList.add('running');
-          el.engineBtnText.textContent = '熄火 (STOP)';
+      gearStartSlider.addEventListener('input', () => { const v = parseFloat(gearStartSlider.value) || 0; setGearRange(editingGear, v, Math.max(gearConfig[editingGear].endTime, v + Math.min(0.20, audioDuration * 0.2))); });
+      gearStartNumber.addEventListener('change', () => { const v = parseFloat(gearStartNumber.value) || 0; setGearRange(editingGear, v, Math.max(gearConfig[editingGear].endTime, v + Math.min(0.20, audioDuration * 0.2))); });
+      gearEndSlider.addEventListener('input', () => { const v = parseFloat(gearEndSlider.value) || 0; setGearRange(editingGear, gearConfig[editingGear].startTime, Math.max(v, gearConfig[editingGear].startTime + Math.min(0.20, audioDuration * 0.2))); });
+      gearEndNumber.addEventListener('change', () => { const v = parseFloat(gearEndNumber.value) || 0; setGearRange(editingGear, gearConfig[editingGear].startTime, Math.max(v, gearConfig[editingGear].startTime + Math.min(0.20, audioDuration * 0.2))); });
+
+      copyGearRangeBtn.addEventListener('click', (e) => {
+        e.currentTarget.blur();
+        if (!decodedBuffer) return;
+        const src = gearConfig[editingGear];
+        for (let g = 1; g <= 6; g++) { gearConfig[g].startTime = src.startTime; gearConfig[g].endTime = src.endTime; }
+        showToast(`已將 ${editingGear} 檔區間 (${src.startTime.toFixed(2)}~${src.endTime.toFixed(2)}s) 套用到 1~6 檔`);
+      });
+
+      decelStartSlider.addEventListener('input', () => { const v = parseFloat(decelStartSlider.value) || 0; setDecelRange(v, Math.max(decelEndTime, v + Math.min(0.20, audioDuration * 0.2))); });
+      decelStartNumber.addEventListener('change', () => { const v = parseFloat(decelStartNumber.value) || 0; setDecelRange(v, Math.max(decelEndTime, v + Math.min(0.20, audioDuration * 0.2))); });
+      decelEndSlider.addEventListener('input', () => { const v = parseFloat(decelEndSlider.value) || 0; setDecelRange(decelStartTime, Math.max(v, decelStartTime + Math.min(0.20, audioDuration * 0.2))); });
+      decelEndNumber.addEventListener('change', () => { const v = parseFloat(decelEndNumber.value) || 0; setDecelRange(decelStartTime, Math.max(v, decelStartTime + Math.min(0.20, audioDuration * 0.2))); });
+      popTimeSlider.addEventListener('input', () => setPopTime(parseFloat(popTimeSlider.value) || 0));
+
+      document.querySelectorAll('input[type="range"]').forEach((slider) => {
+        slider.addEventListener('keydown', (e) => { e.preventDefault(); });
+        slider.addEventListener('pointerup', (e) => { e.currentTarget.blur(); });
+        slider.addEventListener('change', (e) => { e.currentTarget.blur(); });
+      });
+
+      function setDriveMode(mode) {
+        driveMode = mode;
+        modeMBtn.classList.toggle('active', mode === 'M');
+        modeDBtn.classList.toggle('active', mode === 'D');
+        modeNBtn.classList.toggle('active', mode === 'N');
+        if (mode === 'N') {
+          shiftDownBtn.disabled = true; shiftUpBtn.disabled = true; currentSpeed = 0; gearDisplayBox.textContent = 'N';
+          showToast('已切換為：N 空檔拉轉（使用 1 檔區間）');
         } else {
-          audio.stopEngine();
-          engineRunning = false;
-          physics.rpm = 0; physics.throttleTarget = 0; physics.throttleSmooth = 0;
-          el.engineBtn.classList.remove('running');
-          el.engineBtnText.textContent = '啟動引擎 (START)';
+          if (currentSpeed <= 1 && currentGear < 1) currentGear = 1;
+          shiftDownBtn.disabled = false; shiftUpBtn.disabled = false; gearDisplayBox.textContent = `${mode}${currentGear}`;
+          showToast(mode === 'M' ? '已切換為：M 手排定檔（鎖定檔位不亂跳檔）' : '已切換為：D 自動換檔（7,000 升 / <2,300 降）');
         }
-        updateGearButtons();
+        refreshGearTabsUI();
       }
+      function triggerGearFlash() { gearDisplayBox.classList.remove('shift-flash'); void gearDisplayBox.offsetWidth; gearDisplayBox.classList.add('shift-flash'); setTimeout(() => gearDisplayBox.classList.remove('shift-flash'), 160); }
 
-      async function selectCar(car) {
-        selectedCar = car;
-        physics.gear = 0; physics.speedKmh = 0;
-        physics.rpm = engineRunning ? car.idleRpm : 0;
-        renderCarCards();
-        renderTachometerStatic();
-        updateGearButtons();
-        await audio.loadCarProfile(car);
-      }
-
-      function shiftGear(delta) {
-        if (!engineRunning) return;
-        const nextGear = clamp(physics.gear + delta, 0, 6);
-        if (nextGear === physics.gear) return;
-        const prevGear = physics.gear;
+      function performUpshift(isAuto = false) {
+        if (driveMode === 'N' || currentGear >= 6) return;
         const now = performance.now();
+        if (now - lastShiftMs < SWITCH_DEBOUNCE_MS) return;
+        lastShiftMs = now;
 
-        if (nextGear === 0 || (prevGear === 0 && nextGear === 1)) {
-          physics.gear = nextGear; updateGearButtons(); return;
+        currentGear += 1;
+        currentRpm = Math.max(IDLE_RPM, currentSpeed * GEAR_RATIOS[currentGear - 1] * SPEED_RPM_FACTOR);
+
+        if (isRunning && isThrottlePressed && audioCtx) {
+          throttleTrack.rate = computeThrottleRate(currentRpm);
+          throttleTrack.startRange(audioCtx, gearConfig[currentGear].startTime, 0.045, true);
         }
-
-        const nextTopSpeed = selectedCar.topSpeedsByGear[nextGear];
-        const targetRpm = Math.max(selectedCar.idleRpm, (physics.speedKmh / nextTopSpeed) * selectedCar.redline);
-
-        if (delta > 0) {
-          if (physics.rpm > 4500 && audio.triggerBackfire()) physics.backfireFlashUntil = now + 320;
-          physics.rpm = Math.min(selectedCar.redline, targetRpm);
-          physics.shiftCutUntil = now + 95;
-        } else {
-          if (targetRpm > selectedCar.redline * 0.98) return;
-          physics.rpm = Math.max(physics.rpm, targetRpm + 250);
-          physics.shiftCutUntil = now + 65;
-        }
-        physics.gear = nextGear;
-        updateGearButtons();
+        syncAudioRatesAfterShift();
+        gearDisplayBox.textContent = `${driveMode}${currentGear}`;
+        triggerGearFlash(); refreshGearTabsUI();
+        if (!isAuto) showToast(`升檔 → ${currentGear} 檔`);
       }
 
-      el.engineBtn.onclick = toggleEngine;
-      el.volumeSlider.oninput = (e) => audio.setVolume(parseFloat(e.target.value));
-      el.openDrawerBtn.onclick = () => el.drawerBackdrop.classList.add('open');
-      el.closeDrawerBtn.onclick = () => el.drawerBackdrop.classList.remove('open');
-      el.drawerBackdrop.onclick = (e) => { if (e.target === el.drawerBackdrop) el.drawerBackdrop.classList.remove('open'); };
+      function performDownshift(isAuto = false) {
+        if (driveMode === 'N' || currentGear <= 1) return;
+        const now = performance.now();
+        if ((isAuto && now - lastDownshiftMs < DOWNSHIFT_COOLDOWN_MS) || now - lastShiftMs < SWITCH_DEBOUNCE_MS) return;
+        lastDownshiftMs = now; lastShiftMs = now;
 
-      el.modeAutoBtn.onclick = () => {
-        transmission = 'auto';
-        el.modeAutoBtn.className = 'mode-btn active-auto';
-        el.modeManualBtn.className = 'mode-btn';
-      };
-      el.modeManualBtn.onclick = () => {
-        transmission = 'manual';
-        el.modeAutoBtn.className = 'mode-btn';
-        el.modeManualBtn.className = 'mode-btn active-manual';
-      };
-      el.neutralBtn.onclick = () => { physics.gear = 0; updateGearButtons(); };
-      el.downshiftBtn.onclick = () => shiftGear(-1);
-      el.upshiftBtn.onclick = () => shiftGear(1);
+        const targetGear = currentGear - 1;
+        const projectedRpm = currentSpeed * GEAR_RATIOS[targetGear - 1] * SPEED_RPM_FACTOR;
+        if (!isAuto && projectedRpm > LIMITER_RPM + 150) {
+          showToast('車速過高，禁止降檔保護！');
+          return;
+        }
 
-      const bindPedal = (btn, onDown, onUp) => {
-        btn.addEventListener('pointerdown', (e) => { e.preventDefault(); onDown(); });
-        btn.addEventListener('pointerup', onUp);
-        btn.addEventListener('pointerleave', onUp);
-        btn.addEventListener('pointercancel', onUp);
-      };
-      bindPedal(el.brakePedal, () => { physics.brakeTarget = 1; }, () => { physics.brakeTarget = 0; });
-      bindPedal(el.gasPedal, async () => {
-        if (!engineRunning) await toggleEngine();
-        physics.throttleTarget = 1;
-      }, () => { physics.throttleTarget = 0; });
+        currentGear = targetGear;
+        currentRpm = clamp(Math.max(IDLE_RPM, projectedRpm), IDLE_RPM, LIMITER_RPM);
+
+        if (isRunning && isThrottlePressed && audioCtx) {
+          throttleTrack.rate = computeThrottleRate(currentRpm);
+          throttleTrack.startRange(audioCtx, gearConfig[currentGear].startTime, 0.045, true);
+        }
+        syncAudioRatesAfterShift();
+        gearDisplayBox.textContent = `${driveMode}${currentGear}`;
+        triggerGearFlash(); refreshGearTabsUI();
+        if (!isAuto) showToast(`降檔 → ${currentGear} 檔`);
+      }
+
+      function syncAudioRatesAfterShift() {
+        currentRateA = computeRateA(currentRpm); currentRateB = computeThrottleRate(currentRpm); currentRateC = computeDecelRate(currentRpm);
+        idleTrack.updateRate(currentRateA); throttleTrack.updateRate(currentRateB); decelTrack.updateRate(currentRateC);
+      }
+
+      modeMBtn.addEventListener('click', (e) => { e.currentTarget.blur(); setDriveMode('M'); });
+      modeDBtn.addEventListener('click', (e) => { e.currentTarget.blur(); setDriveMode('D'); });
+      modeNBtn.addEventListener('click', (e) => { e.currentTarget.blur(); setDriveMode('N'); });
+      shiftUpBtn.addEventListener('click', (e) => { e.currentTarget.blur(); performUpshift(false); });
+      shiftDownBtn.addEventListener('click', (e) => { e.currentTarget.blur(); performDownshift(false); });
+
+      accelSlider.addEventListener('input', () => { accelSensitivity = parseFloat(accelSlider.value) || 1.0; accelDisplay.textContent = `${accelSensitivity.toFixed(2)}x`; });
+      function setIdleSamplePosition(pos) {
+        if (!decodedBuffer || audioDuration <= 0) return;
+        idleSamplePos = Number(clamp(pos, 0, audioDuration).toFixed(2));
+        sliceDur = Math.min(GRAIN_DURATION, audioDuration);
+        idleSliceStart = clamp(idleSamplePos - sliceDur * 0.5, 0, Math.max(0, audioDuration - sliceDur));
+        idleTrack.sliceStart = idleSliceStart; samplePosSlider.value = idleSamplePos; samplePosNumber.value = idleSamplePos.toFixed(2);
+        sliceRangeDisplay.textContent = `${idleSliceStart.toFixed(2)} ~ ${(idleSliceStart + sliceDur).toFixed(2)} 秒`; drawWaveform();
+      }
+      samplePosSlider.addEventListener('input', () => setIdleSamplePosition(parseFloat(samplePosSlider.value) || 0));
+      samplePosNumber.addEventListener('change', () => setIdleSamplePosition(parseFloat(samplePosNumber.value) || 0));
+
+      uploadBtn.addEventListener('click', (e) => { e.currentTarget.blur(); audioFileInput.click(); });
+      audioFileInput.addEventListener('change', (e) => { const f = e.target.files && e.target.files[0]; if (f) handleAudioFile(f); });
+      uploadZone.addEventListener('dragover', (e) => { e.preventDefault(); uploadZone.classList.add('dragover'); });
+      uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('dragover'));
+      uploadZone.addEventListener('drop', (e) => { e.preventDefault(); uploadZone.classList.remove('dragover'); const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]; if (f) handleAudioFile(f); });
+
+      async function handleAudioFile(file) {
+        if (isRunning) stopEngine(); stopRangePreview(); cancelPendingPops();
+        currentFileName = file.name;
+        fileNameDisplay.textContent = file.name; fileDurationDisplay.textContent = '解碼中...'; uploadZone.classList.add('loaded');
+        try {
+          const ctx = await resumeAudioContextIfSuspended();
+          decodedBuffer = await ctx.decodeAudioData(await file.arrayBuffer());
+          audioDuration = decodedBuffer.duration; waveformEmpty.style.display = 'none';
+          buildWaveformPeaks(decodedBuffer);
+          const detectedIdle = detectFirstAudiblePosition(decodedBuffer), detectedPeak = detectPeakVolumeTime(decodedBuffer), detectedPop = detectPopTransientTime(decodedBuffer);
+          const defaultTStart = clamp(Math.min(detectedIdle + 0.15, Math.max(0, detectedPeak - 1.2)), 0, Math.max(0, audioDuration - 0.5));
+          const defaultTEnd = clamp(Math.max(detectedPeak + 0.35, defaultTStart + Math.min(2.2, audioDuration * 0.6)), defaultTStart + 0.3, audioDuration);
+          const defaultDStart = clamp(detectedPeak + 0.1, 0, Math.max(0, audioDuration - 0.5));
+          const defaultDEnd = clamp(defaultDStart + Math.min(1.6, audioDuration * 0.35), defaultDStart + 0.25, audioDuration);
+
+          samplePosSlider.disabled = false; samplePosNumber.disabled = false; samplePosSlider.max = audioDuration.toFixed(2); samplePosNumber.max = audioDuration.toFixed(2);
+          gearStartSlider.disabled = false; gearEndSlider.disabled = false; gearStartNumber.disabled = false; gearEndNumber.disabled = false;
+          copyGearRangeBtn.disabled = false; testGearRangeBtn.disabled = false; savePresetBtn.disabled = false;
+          decelStartSlider.disabled = false; decelEndSlider.disabled = false; decelStartNumber.disabled = false; decelEndNumber.disabled = false; testDecelRangeBtn.disabled = false;
+          popTimeSlider.disabled = false; testPopBtn.disabled = false; popTimeSlider.max = Math.max(0, audioDuration - 0.05).toFixed(2);
+
+          for (let g = 1; g <= 6; g++) setGearRange(g, defaultTStart, defaultTEnd);
+          setIdleSamplePosition(detectedIdle);
+          setDecelRange(defaultDStart, defaultDEnd);
+          setPopTime(detectedPop);
+
+          const restored = loadPresetFromStorage();
+          refreshGearTabsUI();
+          fileDurationDisplay.textContent = `${audioDuration.toFixed(2)} 秒`;
+          showToast(restored ? '音檔載入完成（已自動套用上次儲存的秒數設定）！' : '音檔載入完成！可設定各檔區間、回油聲與放炮點');
+        } catch (err) {
+          decodedBuffer = null; showToast('無法解碼此音檔，請確認為 .mp3 或 .wav'); fileDurationDisplay.textContent = '解碼失敗';
+        }
+      }
+
+      function detectFirstAudiblePosition(buffer) {
+        const sr = buffer.sampleRate, len = buffer.length, bs = Math.max(1, Math.floor(sr * 0.03)), nb = Math.max(1, Math.floor(len / bs)), rmsArr = new Float32Array(nb);
+        let maxRms = 0;
+        for (let b = 0; b < nb; b++) {
+          const s = b * bs, e = Math.min(len, s + bs), step = Math.max(1, Math.floor((e - s) / 60)); let sum = 0, cnt = 0;
+          for (let ch = 0; ch < buffer.numberOfChannels; ch++) { const d = buffer.getChannelData(ch); for (let i = s; i < e; i += step) { sum += d[i] * d[i]; cnt++; } }
+          rmsArr[b] = cnt > 0 ? Math.sqrt(sum / cnt) : 0; if (rmsArr[b] > maxRms) maxRms = rmsArr[b];
+        }
+        const th = Math.max(0.005, maxRms * 0.12);
+        for (let b = 0; b < nb; b++) if (rmsArr[b] >= th) return clamp(b * 0.03 + 0.2, 0, audioDuration);
+        return clamp(audioDuration * 0.3, 0, audioDuration);
+      }
+      function detectPeakVolumeTime(buffer) {
+        const sr = buffer.sampleRate, len = buffer.length, bs = Math.max(1, Math.floor(sr * 0.05)), nb = Math.max(1, Math.floor(len / bs));
+        let best = 0, maxE = -1;
+        for (let b = 0; b < nb; b++) {
+          const s = b * bs, e = Math.min(len, s + bs), step = Math.max(1, Math.floor((e - s) / 80)); let sum = 0, cnt = 0;
+          for (let ch = 0; ch < buffer.numberOfChannels; ch++) { const d = buffer.getChannelData(ch); for (let i = s; i < e; i += step) { sum += d[i] * d[i]; cnt++; } }
+          const rms = cnt > 0 ? Math.sqrt(sum / cnt) : 0; if (rms > maxE) { maxE = rms; best = b; }
+        }
+        return clamp((best + 0.5) * 0.05, 0, audioDuration);
+      }
+      function detectPopTransientTime(buffer) {
+        const sr = buffer.sampleRate, len = buffer.length, bSec = 0.015, bs = Math.max(1, Math.floor(sr * bSec)), nb = Math.max(1, Math.floor(len / bs)), rms = new Float32Array(nb);
+        let maxRms = 0;
+        for (let b = 0; b < nb; b++) {
+          const s = b * bs, e = Math.min(len, s + bs), step = Math.max(1, Math.floor((e - s) / 40)); let sum = 0, cnt = 0;
+          for (let ch = 0; ch < buffer.numberOfChannels; ch++) { const d = buffer.getChannelData(ch); for (let i = s; i < e; i += step) { sum += d[i] * d[i]; cnt++; } }
+          rms[b] = cnt > 0 ? Math.sqrt(sum / cnt) : 0; if (rms[b] > maxRms) maxRms = rms[b];
+        }
+        if (maxRms <= 0.001 || nb < 24) return clamp(audioDuration * 0.65, 0, Math.max(0, audioDuration - POP_DUR));
+        let bestIdx = -1, bestScore = 0;
+        for (let i = Math.floor(0.25 / bSec); i < Math.max(Math.floor(0.25 / bSec) + 1, nb - Math.ceil(0.28 / bSec)); i++) {
+          const peakE = Math.max(rms[i], rms[i + 1]); if (peakE < maxRms * 0.30) continue;
+          const preE = (rms[i - 2] + rms[i - 3] + rms[i - 4]) / 3;
+          const postE = (rms[i + 4] + rms[i + 5] + rms[i + 6]) / 3;
+          const score = Math.max(0, peakE - preE * 0.9) * Math.max(0, peakE - postE * 0.9) * peakE;
+          if (score > bestScore) { bestScore = score; bestIdx = i; }
+        }
+        return bestIdx >= 0 ? clamp(bestIdx * bSec - 0.03, 0, Math.max(0, audioDuration - 0.1)) : clamp(audioDuration * 0.65, 0, Math.max(0, audioDuration - POP_DUR));
+      }
+      function buildWaveformPeaks(buffer) {
+        const bins = 520, len = buffer.length, bs = Math.max(1, Math.floor(len / bins)), peaks = new Float32Array(bins);
+        let gMax = 0;
+        for (let b = 0; b < bins; b++) {
+          const s = b * bs, e = Math.min(len, s + bs), step = Math.max(1, Math.floor((e - s) / 120)); let m = 0;
+          for (let ch = 0; ch < buffer.numberOfChannels; ch++) { const d = buffer.getChannelData(ch); for (let i = s; i < e; i += step) { const v = Math.abs(d[i]); if (v > m) m = v; } }
+          peaks[b] = m; if (m > gMax) gMax = m;
+        }
+        if (gMax > 0) for (let b = 0; b < bins; b++) peaks[b] /= gMax;
+        waveformPeaks = peaks;
+      }
+
+      let draggingTarget = null;
+      waveformCanvas.addEventListener('pointerdown', (e) => {
+        if (!decodedBuffer || audioDuration <= 0) return;
+        const rect = waveformCanvas.getBoundingClientRect(), t = clamp((e.clientX - rect.left) / Math.max(1, rect.width), 0, 1) * audioDuration;
+        const cfg = gearConfig[editingGear];
+        const list = [
+          { k: 'idle', d: Math.abs(t - idleSamplePos) }, { k: 'gStart', d: Math.abs(t - cfg.startTime) }, { k: 'gEnd', d: Math.abs(t - cfg.endTime) },
+          { k: 'dStart', d: Math.abs(t - decelStartTime) }, { k: 'dEnd', d: Math.abs(t - decelEndTime) }, { k: 'pop', d: Math.abs(t - popTime) }
+        ].sort((a, b) => a.d - b.d);
+        draggingTarget = list[0].k; applyWaveformDrag(e.clientX);
+      });
+      window.addEventListener('pointermove', (e) => { if (draggingTarget) applyWaveformDrag(e.clientX); });
+      window.addEventListener('pointerup', () => { draggingTarget = null; });
+      window.addEventListener('pointercancel', () => { draggingTarget = null; });
+      function applyWaveformDrag(cx) {
+        if (!decodedBuffer || audioDuration <= 0) return;
+        const rect = waveformCanvas.getBoundingClientRect(), t = clamp((cx - rect.left) / Math.max(1, rect.width), 0, 1) * audioDuration;
+        const gap = Math.min(0.20, audioDuration * 0.2), cfg = gearConfig[editingGear];
+        if (draggingTarget === 'idle') setIdleSamplePosition(t);
+        else if (draggingTarget === 'gStart') setGearRange(editingGear, Math.min(t, cfg.endTime - gap), cfg.endTime);
+        else if (draggingTarget === 'gEnd') setGearRange(editingGear, cfg.startTime, Math.max(t, cfg.startTime + gap));
+        else if (draggingTarget === 'dStart') setDecelRange(Math.min(t, decelEndTime - gap), decelEndTime);
+        else if (draggingTarget === 'dEnd') setDecelRange(decelStartTime, Math.max(t, decelStartTime + gap));
+        else if (draggingTarget === 'pop') setPopTime(t);
+      }
+
+      engineStartBtn.addEventListener('click', (e) => {
+        e.currentTarget.blur();
+        if (!decodedBuffer) { showToast('請先上傳 R35 .mp3 或 .wav 音檔！'); return; }
+        isRunning ? stopEngine() : startEngine();
+      });
+
+      async function startEngine() {
+        stopRangePreview(); cancelPendingPops();
+        const ctx = await resumeAudioContextIfSuspended();
+        cleanupAudioGraph();
+
+        mixBusNode = ctx.createGain(); mixBusNode.gain.value = 1.0;
+        lowShelfNode = ctx.createBiquadFilter(); lowShelfNode.type = 'lowshelf'; lowShelfNode.frequency.value = 150; lowShelfNode.gain.value = 10;
+        filterNode = ctx.createBiquadFilter(); filterNode.type = 'lowpass'; filterNode.frequency.value = IDLE_FILTER_HZ; filterNode.Q.value = 0.7;
+        masterGainNode = ctx.createGain(); masterGainNode.gain.value = IDLE_GAIN;
+        compressorNode = ctx.createDynamicsCompressor(); compressorNode.threshold.value = -1.5; compressorNode.knee.value = 4; compressorNode.ratio.value = 12;
+
+        mixBusNode.connect(lowShelfNode); lowShelfNode.connect(filterNode); filterNode.connect(masterGainNode);
+        masterGainNode.connect(compressorNode); compressorNode.connect(ctx.destination);
+
+        isRunning = true; isThrottlePressed = false; prevThrottlePressed = false;
+        currentSpeed = 0; currentRpm = IDLE_RPM; currentRateA = TRACK_A_MIN_RATE; currentRateB = 1.0; currentRateC = DECEL_MIN_RATE;
+        currentMixA = 1.0; currentMixB = 0.0; currentMixC = 0.0; currentFreq = IDLE_FILTER_HZ; currentGain = IDLE_GAIN;
+
+        idleTrack.init(ctx, mixBusNode, idleSliceStart, 1.0, currentRateA);
+        throttleTrack.init(ctx, mixBusNode);
+        decelTrack.init(ctx, mixBusNode);
+
+        clearInterval(schedulerTimer);
+        schedulerTimer = setInterval(() => {
+          if (!isRunning || !audioCtx) return;
+          pruneActiveSources(audioCtx, 0);
+          idleTrack.schedule(audioCtx);
+          throttleTrack.schedule(audioCtx);
+          decelTrack.schedule(audioCtx);
+        }, 20);
+
+        engineStartBtn.classList.add('running'); engineBtnMain.textContent = '引擎熄火'; engineSubLabel.textContent = 'VR38DETT 運轉中';
+        showToast('已發動！預設為 M 手排定檔，按住油門即可拉轉');
+      }
+
+      function cleanupAudioGraph() {
+        clearInterval(schedulerTimer); schedulerTimer = null; cancelPendingPops();
+        idleTrack.cleanup(); throttleTrack.cleanup(); decelTrack.cleanup(); clearAllActiveSources();
+        [mixBusNode, lowShelfNode, filterNode, masterGainNode, compressorNode].forEach((n) => { if (n) try { n.disconnect(); } catch (_) {} });
+        mixBusNode = lowShelfNode = filterNode = masterGainNode = compressorNode = null;
+      }
+
+      function stopEngine() {
+        isRunning = false; isThrottlePressed = false; prevThrottlePressed = false; currentSpeed = 0;
+        cancelPendingPops(); throttleBtn.classList.remove('pressed'); clearInterval(schedulerTimer); schedulerTimer = null;
+        if (masterGainNode && audioCtx) {
+          const now = audioCtx.currentTime; masterGainNode.gain.cancelScheduledValues(now); masterGainNode.gain.setTargetAtTime(0, now, 0.015);
+          setTimeout(() => { if (!isRunning) cleanupAudioGraph(); }, 80);
+        } else cleanupAudioGraph();
+        engineStartBtn.classList.remove('running'); engineBtnMain.textContent = '引擎啟動'; engineSubLabel.textContent = '點擊發動 VR38';
+        showToast('引擎已熄火');
+      }
+
+      let capturedPointerId = null;
+
+      async function activateThrottle() {
+        if (!isRunning) {
+          showToast(decodedBuffer ? '請先點擊「引擎啟動」按鈕！' : '請先上傳 R35 音檔並啟動引擎！');
+          return;
+        }
+        isThrottlePressed = true;
+        throttleBtn.classList.add('pressed');
+        await resumeAudioContextIfSuspended();
+      }
+
+      function releaseThrottle() {
+        isThrottlePressed = false;
+        throttleBtn.classList.remove('pressed');
+        if (capturedPointerId !== null) {
+          try { if (throttleBtn.hasPointerCapture(capturedPointerId)) throttleBtn.releasePointerCapture(capturedPointerId); } catch (_) {}
+          capturedPointerId = null;
+        }
+      }
+
+      throttleBtn.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+        capturedPointerId = e.pointerId;
+        try { e.currentTarget.setPointerCapture(e.pointerId); } catch (_) {}
+        activateThrottle();
+      });
+      throttleBtn.addEventListener('pointerup', releaseThrottle);
+      throttleBtn.addEventListener('pointercancel', releaseThrottle);
+      throttleBtn.addEventListener('lostpointercapture', releaseThrottle);
+      window.addEventListener('pointerup', () => { if (isThrottlePressed) releaseThrottle(); });
+      window.addEventListener('pointercancel', () => { if (isThrottlePressed) releaseThrottle(); });
+      window.addEventListener('blur', releaseThrottle);
 
       window.addEventListener('keydown', (e) => {
-        if (e.target && e.target.tagName === 'INPUT') return;
-        if (e.code === 'Space' || e.code === 'ArrowUp') {
+        const ae = document.activeElement;
+        if (ae && ae.tagName === 'INPUT' && ae.type === 'number') return;
+        if (e.code === 'Space' || e.code === 'KeyW') {
           e.preventDefault();
-          if (!engineRunning) toggleEngine();
-          physics.throttleTarget = 1;
-        } else if (e.code === 'ArrowDown') {
-          e.preventDefault();
-          physics.brakeTarget = 1;
-        } else if (e.code === 'ArrowRight' && !e.repeat) shiftGear(1);
-        else if (e.code === 'ArrowLeft' && !e.repeat) shiftGear(-1);
-        else if (e.code === 'KeyN' && !e.repeat) { physics.gear = 0; updateGearButtons(); }
-      });
-      window.addEventListener('keyup', (e) => {
-        if (e.code === 'Space' || e.code === 'ArrowUp') physics.throttleTarget = 0;
-        else if (e.code === 'ArrowDown') physics.brakeTarget = 0;
-      });
-
-      renderCarCards();
-      renderTachometerStatic();
-      updateGearButtons();
-      audio.loadCarProfile(selectedCar);
-
-      const freqBuffer = new Uint8Array(64);
-      const specCtx = el.spectrumCanvas.getContext('2d');
-      let lastTime = performance.now();
-
-      function tick(now) {
-        const dt = Math.min(0.05, (now - lastTime) / 1000);
-        lastTime = now;
-        const car = selectedCar;
-
-        physics.prevThrottleSmooth = physics.throttleSmooth;
-        physics.throttleSmooth += (physics.throttleTarget - physics.throttleSmooth) * Math.min(1, dt * 16);
-        physics.brakeSmooth += (physics.brakeTarget - physics.brakeSmooth) * Math.min(1, dt * 18);
-
-        if (engineRunning && physics.rpm > 4500 && physics.prevThrottleSmooth > 0.4 && physics.throttleTarget === 0 && physics.throttleSmooth < 0.28) {
-          if (audio.triggerBackfire()) physics.backfireFlashUntil = now + 320;
+          if (!e.repeat) activateThrottle();
+        } else if (e.code === 'KeyE' && !e.repeat) {
+          e.preventDefault(); performUpshift(false);
+        } else if (e.code === 'KeyQ' && !e.repeat) {
+          e.preventDefault(); performDownshift(false);
         }
+      });
 
-        if (!engineRunning) {
-          physics.rpm = Math.max(0, physics.rpm - 3500 * dt);
-          physics.speedKmh = Math.max(0, physics.speedKmh - (14 + physics.brakeSmooth * 95) * dt);
-        } else {
-          if (transmission === 'auto' && physics.gear === 0 && physics.throttleTarget > 0.15) {
-            physics.gear = 1; updateGearButtons();
-          }
-          const effectiveThrottle = now < physics.shiftCutUntil || now < physics.limiterCutUntil ? 0 : physics.throttleSmooth;
+      window.addEventListener('keyup', (e) => {
+        if (e.code === 'Space' || e.code === 'KeyW') {
+          e.preventDefault(); releaseThrottle();
+        }
+      });
 
-          if (physics.gear === 0) {
-            if (effectiveThrottle > 0.02) physics.rpm += effectiveThrottle * car.revRateUp * dt;
-            else physics.rpm -= car.revRateDown * (0.45 + 0.55 * (physics.rpm / car.redline)) * dt;
-            physics.speedKmh = Math.max(0, physics.speedKmh - (12 + physics.brakeSmooth * 105) * dt);
+      function updateSimulation(now) {
+        const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameTime) / 1000)), frameScale = dt * 60;
+        lastFrameTime = now;
+        frameCounter++;
+
+        if (isRunning) {
+          if (driveMode === 'N') {
+            currentSpeed = 0;
+            if (isThrottlePressed) {
+              currentRpm = Math.min(LIMITER_RPM, currentRpm + ((LIMITER_RPM - currentRpm) * 0.045 + 35) * accelSensitivity * frameScale);
+            } else if (currentRpm > IDLE_RPM) {
+              const dropFactor = 1 - Math.pow(1 - 0.025, frameScale);
+              currentRpm -= (currentRpm - IDLE_RPM) * dropFactor;
+              if (currentRpm - IDLE_RPM < 0.6) currentRpm = IDLE_RPM;
+            }
           } else {
-            const topSpeed = car.topSpeedsByGear[physics.gear];
-            const gearTorqueScale = 1.45 - (physics.gear - 1) * 0.17;
-            const aeroDrag = 0.00055 * physics.speedKmh * physics.speedKmh;
-            const engineBraking = physics.throttleSmooth < 0.05 ? 9.5 + (physics.rpm / car.redline) * 14 : 0;
-            const accel = effectiveThrottle * 52 * gearTorqueScale - aeroDrag - engineBraking - physics.brakeSmooth * 115;
-            physics.speedKmh = clamp(physics.speedKmh + accel * dt, 0, car.topSpeedsByGear[6]);
+            const ratio = GEAR_RATIOS[currentGear - 1], maxGearSpeed = LIMITER_RPM / (ratio * SPEED_RPM_FACTOR);
+            if (isThrottlePressed) {
+              const wheelAccel = (12.5 * ratio + 3.0) * accelSensitivity;
+              const aeroDrag = 0.00015 * currentSpeed * currentSpeed;
+              currentSpeed = Math.min(maxGearSpeed, currentSpeed + Math.max(1.2, wheelAccel - aeroDrag) * dt);
+              const speedRpm = currentSpeed * ratio * SPEED_RPM_FACTOR;
+              const clutchFloor = currentSpeed < 12 ? Math.min(2200, IDLE_RPM + currentSpeed * 120) : IDLE_RPM;
+              currentRpm = clamp(Math.max(IDLE_RPM, clutchFloor, speedRpm), IDLE_RPM, LIMITER_RPM);
 
-            const wheelRpm = (physics.speedKmh / topSpeed) * car.redline;
-            const launchTarget = car.idleRpm + effectiveThrottle * 2200;
-            if (wheelRpm < launchTarget) physics.rpm += (Math.max(wheelRpm, launchTarget) - physics.rpm) * Math.min(1, dt * 11);
-            else physics.rpm += (wheelRpm - physics.rpm) * Math.min(1, dt * 22);
-          }
+              if (driveMode === 'D' && currentGear < 6 && currentRpm >= AUTO_SHIFT_RPM) {
+                performUpshift(true);
+              }
+            } else {
+              if (currentRpm > IDLE_RPM) {
+                const dropFactor = 1 - Math.pow(1 - 0.025, frameScale);
+                currentRpm -= (currentRpm - IDLE_RPM) * dropFactor;
+                if (currentRpm - IDLE_RPM < 0.8) currentRpm = IDLE_RPM;
+              }
+              currentSpeed = currentRpm <= IDLE_RPM + 1 ? 0 : (currentRpm / (ratio * SPEED_RPM_FACTOR));
 
-          if (physics.rpm >= car.redline) {
-            physics.rpm = car.redline - 180 - Math.random() * 140;
-            physics.limiterCutUntil = now + 58;
-          }
-          physics.rpm = clamp(physics.rpm, car.idleRpm, car.redline);
-
-          if (transmission === 'auto' && physics.gear > 0 && now - physics.lastAutoShiftAt > 380) {
-            const upshiftPoint = physics.throttleSmooth > 0.65 ? car.redline * 0.94 : car.redline * 0.62;
-            if (physics.rpm >= upshiftPoint && physics.gear < 6 && physics.brakeSmooth < 0.1) {
-              physics.lastAutoShiftAt = now; shiftGear(1);
-            } else if (physics.gear > 1 && physics.rpm < car.redline * 0.34) {
-              physics.lastAutoShiftAt = now; shiftGear(-1);
+              if (driveMode === 'D' && currentGear > 1 && currentRpm < AUTO_DOWNSHIFT_RPM) {
+                performDownshift(true);
+              } else if (driveMode === 'M' && currentGear > 1 && currentRpm <= STALL_DOWNSHIFT_RPM) {
+                currentGear = 1;
+                gearDisplayBox.textContent = 'M1';
+                refreshGearTabsUI();
+                showToast('低於 950 RPM 防熄火自動退回 1 檔');
+              }
             }
           }
-        }
-
-        const limiterNow = now < physics.limiterCutUntil;
-        const telemetry = audio.updateTelemetry(physics.rpm, physics.throttleSmooth, car.redline, limiterNow);
-
-        const ratio = clamp(physics.rpm / car.maxRpm, 0, 1);
-        const angle = START_ANGLE + ratio * SWEEP;
-        if (ratio > 0.005) {
-          el.rpmArc.style.display = 'block';
-          el.rpmArc.setAttribute('d', describeArc(160, 160, 126, START_ANGLE, angle));
         } else {
-          el.rpmArc.style.display = 'none';
-        }
-        el.needleGroup.setAttribute('transform', `rotate(${angle} 160 160)`);
-        el.needleLine.setAttribute('stroke', physics.rpm >= car.redline * 0.94 ? '#EF4444' : '#38BDF8');
-
-        const shiftProg = Math.max(0, (physics.rpm - car.redline * 0.62) / (car.redline * 0.36));
-        const activeLeds = engineRunning ? Math.round(Math.min(1, shiftProg) * 10) : 0;
-        const leds = el.shiftLights.children;
-        for (let i = 0; i < 10; i++) {
-          leds[i].className = i < activeLeds ? 'shift-led ' + (i < 4 ? 'green' : i < 7 ? 'amber' : 'red') : 'shift-led';
+          currentSpeed = 0; currentRpm = Math.max(0, currentRpm - 2800 * dt);
         }
 
-        el.gearBox.textContent = physics.gear === 0 ? 'N' : String(physics.gear);
-        el.gearBox.className = 'gear-box ' + (physics.gear === 0 ? 'neutral' : physics.rpm >= car.redline * 0.92 ? 'hot' : '');
-        el.speedVal.textContent = String(Math.round(physics.speedKmh));
-        el.rpmVal.textContent = Math.round(physics.rpm).toLocaleString();
-        el.rpmVal.className = 'rpm-num' + (physics.rpm >= car.redline * 0.92 ? ' hot' : '');
+        let targetBoost = 0;
+        if (isRunning) {
+          targetBoost = isThrottlePressed ? (-0.32 + clamp((currentRpm - 1400) / 3800, 0, 1) * 1.52) : (-0.66 - clamp((currentRpm - IDLE_RPM) / (LIMITER_RPM - IDLE_RPM), 0, 1) * 0.14);
+        }
+        currentBoost += (targetBoost - currentBoost) * Math.min(1, dt * (targetBoost < currentBoost ? 13 : 8));
 
-        el.limiterBadge.className = 'status-pill pill-limiter' + (limiterNow ? ' show' : '');
-        el.backfireBadge.className = 'status-pill pill-backfire' + (now < physics.backfireFlashUntil ? ' show' : '');
+        const activeG = getActiveThrottleGear();
+        if (isRunning && audioCtx && idleTrack.outputGain && throttleTrack.outputGain && decelTrack.outputGain && filterNode && masterGainNode) {
+          currentRateA = computeRateA(currentRpm);
+          currentRateB = computeThrottleRate(currentRpm);
+          currentRateC = computeDecelRate(currentRpm);
 
-        telemetry.forEach((t) => {
-          const pct = Math.round(t.gain * 100);
-          document.getElementById(`bar-${t.slot}`).style.width = `${pct}%`;
-          document.getElementById(`pitch-${t.slot}`).textContent = `${t.playbackRate.toFixed(2)}x`;
-          document.getElementById(`gain-${t.slot}`).textContent = `音量 ${pct}%`;
-        });
+          idleTrack.updateRate(currentRateA);
+          throttleTrack.updateRate(currentRateB);
+          decelTrack.updateRate(currentRateC);
 
-        el.gasFill.style.width = `${Math.round(physics.throttleSmooth * 100)}%`;
-        el.brakeFill.style.width = `${Math.round(physics.brakeSmooth * 100)}%`;
-        el.gasPedal.classList.toggle('gas-active', physics.throttleSmooth > 0.1);
-        el.brakePedal.classList.toggle('brake-active', physics.brakeSmooth > 0.1);
-
-        if (specCtx) {
-          audio.getFrequencyData(freqBuffer);
-          specCtx.clearRect(0, 0, 112, 22);
-          for (let i = 0; i < 28; i++) {
-            const val = freqBuffer[i] / 255;
-            const h = Math.max(2, val * 22);
-            specCtx.fillStyle = val > 0.72 ? '#EF4444' : '#06B6D4';
-            specCtx.fillRect(i * 4 + 1, 22 - h, 2.5, h);
+          if (isThrottlePressed && !prevThrottlePressed) {
+            stopRangePreview();
+            cancelPendingPops();
+            throttleTrack.rate = currentRateB;
+            throttleTrack.startRange(audioCtx, gearConfig[activeG].startTime, 0.045, true);
           }
+
+          if (!isThrottlePressed && prevThrottlePressed) {
+            if (currentRpm > POP_MIN_RPM) {
+              triggerExhaustPops();
+            }
+            if (currentRpm > DECEL_TO_IDLE_RPM) {
+              decelTrack.rate = currentRateC;
+              decelTrack.startRange(audioCtx, decelStartTime, 0.055, true);
+            } else {
+              idleTrack.ensurePlaying(audioCtx);
+            }
+          }
+
+          let targetA = 0, targetB = 0, targetC = 0;
+          if (isThrottlePressed) {
+            targetB = 1.0;
+          } else if (currentRpm > DECEL_TO_IDLE_RPM) {
+            targetC = 1.0;
+            if (!decelTrack.isActivePlaying) {
+              decelTrack.rate = currentRateC;
+              decelTrack.startRange(audioCtx, decelStartTime, 0.05, false);
+            }
+          } else {
+            targetA = 1.0;
+            if (!idleTrack.isRunningTrack) idleTrack.ensurePlaying(audioCtx);
+          }
+
+          const mixStep = Math.min(1, dt * 13);
+          currentMixA += (targetA - currentMixA) * mixStep;
+          currentMixB += (targetB - currentMixB) * mixStep;
+          currentMixC += (targetC - currentMixC) * mixStep;
+
+          if (targetA === 0 && currentMixA < 0.005 && idleTrack.isRunningTrack) { currentMixA = 0; idleTrack.stopSegments(); }
+          if (targetB === 0 && currentMixB < 0.005 && throttleTrack.isActivePlaying) { currentMixB = 0; throttleTrack.stopSegments(); }
+          if (targetC === 0 && currentMixC < 0.005 && decelTrack.isActivePlaying) { currentMixC = 0; decelTrack.stopSegments(); }
+
+          idleTrack.outputGain.gain.value = currentMixA;
+          throttleTrack.outputGain.gain.value = currentMixB;
+          decelTrack.outputGain.gain.value = currentMixC;
+
+          idleTrack.schedule(audioCtx);
+          throttleTrack.schedule(audioCtx);
+          decelTrack.schedule(audioCtx);
+
+          if (isThrottlePressed) {
+            currentFreq += (computeTargetFilterFreq(currentRpm) - currentFreq) * Math.min(1, dt * 18);
+            currentGain += (computeTargetGain(currentRpm) - currentGain) * Math.min(1, dt * 18);
+          } else if (currentRpm > DECEL_TO_IDLE_RPM) {
+            const decelRatio = clamp((currentRpm - DECEL_TO_IDLE_RPM) / (LIMITER_RPM - DECEL_TO_IDLE_RPM), 0, 1);
+            const targetDecelFreq = 620 + decelRatio * 1580;
+            const targetDecelGain = IDLE_GAIN + decelRatio * 0.16;
+            currentFreq += (targetDecelFreq - currentFreq) * Math.min(1, dt * 12);
+            currentGain += (targetDecelGain - currentGain) * Math.min(1, dt * 12);
+          } else {
+            currentFreq += (IDLE_FILTER_HZ - currentFreq) * Math.min(1, dt * 14);
+            currentGain += (IDLE_GAIN - currentGain) * Math.min(1, dt * 14);
+          }
+
+          filterNode.frequency.value = currentFreq;
+          masterGainNode.gain.value = currentGain;
+        } else {
+          currentRateA = TRACK_A_MIN_RATE; currentRateB = 1.0; currentRateC = DECEL_MIN_RATE;
+          currentMixA = 1.0; currentMixB = 0.0; currentMixC = 0.0; currentFreq = IDLE_FILTER_HZ; currentGain = 0;
         }
 
-        requestAnimationFrame(tick);
+        prevThrottlePressed = isThrottlePressed;
+        updateUI(); drawTachometer();
+        // 每 2 幀更新一次波形播放白線，兼顧視覺流暢與 CPU 負載
+        if (decodedBuffer && (frameCounter % 2 === 0) && (throttleTrack.isActivePlaying || decelTrack.isActivePlaying || previewMode !== null)) {
+          drawWaveform();
+        }
+        requestAnimationFrame(updateSimulation);
       }
 
-      requestAnimationFrame(tick);
+      function updateUI() {
+        const rpm = Math.round(currentRpm), spd = Math.round(currentSpeed), activeG = getActiveThrottleGear(), cfg = gearConfig[activeG];
+        const fq = Math.round(isRunning ? currentFreq : IDLE_FILTER_HZ), gn = (isRunning ? currentGain : 0).toFixed(2);
+        const gearText = driveMode === 'N' ? 'N' : `${driveMode}${currentGear}`;
+        const totMix = Math.max(0.001, currentMixA + currentMixB + currentMixC);
+        const pA = Math.round((currentMixA / totMix) * 100), pB = Math.round((currentMixB / totMix) * 100), pC = Math.max(0, 100 - pA - pB);
+
+        nodeCountBadge.textContent = `● 運行音源節點：${activeSources.length} / ${MAX_ACTIVE_SOURCES}`;
+        activeGearMixLabel.textContent = `${activeG}檔`;
+        mixAPct.textContent = `${pA}%`; mixBPct.textContent = `${pB}%`; mixCPct.textContent = `${pC}%`;
+        cfFillA.style.width = `${pA}%`; cfFillB.style.width = `${pB}%`; cfFillC.style.width = `${pC}%`;
+        rpmDigitalVal.textContent = `${rpm.toLocaleString()} RPM`; speedDigitalVal.textContent = `${spd} km/h`;
+        filterVal.textContent = `${fq.toLocaleString()} Hz`; gainVal.textContent = gn;
+
+        let st = '怠速', cls = 'mon-state-idle';
+        if (!isRunning) {
+          st = previewMode === 'gear' ? `試聽 ${editingGear} 檔` : previewMode === 'decel' ? '試聽回油聲' : '怠速（未發動）';
+          cls = previewMode ? 'mon-state-rev' : 'mon-state-idle';
+        }
+        else if (isThrottlePressed) { st = `踩油門 (${activeG}檔)`; cls = 'mon-state-rev'; }
+        else if (currentRpm > DECEL_TO_IDLE_RPM) { st = '引擎煞車回油聲'; cls = 'mon-state-coast'; }
+        monState.textContent = st; monState.className = cls; monGear.textContent = gearText; monSpeed.textContent = `${spd} km/h`;
+        monMix.textContent = `${pA}% / ${pB}% / ${pC}%`; monActiveRange.textContent = `${activeG}檔 (${cfg.startTime.toFixed(2)}~${cfg.endTime.toFixed(2)}s)`; monFreq.textContent = `${fq.toLocaleString()} Hz`;
+
+        engineStatusPill.classList.remove('engine-on', 'engine-rev', 'engine-limit');
+        if (!isRunning) engineStatusText.textContent = '引擎熄火';
+        else if (rpm >= AUTO_SHIFT_RPM) { engineStatusPill.classList.add('engine-limit'); engineStatusText.textContent = isThrottlePressed ? '紅線區高轉輸出' : '高轉回油滑落中'; }
+        else if (isThrottlePressed) { engineStatusPill.classList.add('engine-rev'); engineStatusText.textContent = `${gearText} 踩油門 (${spd} km/h)`; }
+        else if (rpm > DECEL_TO_IDLE_RPM) { engineStatusPill.classList.add('engine-rev'); engineStatusText.textContent = `${gearText} 回油滑行降轉中`; }
+        else { engineStatusPill.classList.add('engine-on'); engineStatusText.textContent = `${gearText} 怠速微切片穩定中`; }
+
+        const blink = Math.floor(performance.now() / 75) % 2 === 0, atLim = isRunning && rpm >= AUTO_SHIFT_RPM;
+        shiftLeds.forEach((led, idx) => {
+          led.classList.remove('on-green', 'on-amber', 'on-red');
+          if (atLim && blink) led.classList.add('on-red');
+          else if (isRunning && rpm >= 4500 + idx * 360) led.classList.add(idx < 3 ? 'on-green' : idx < 6 ? 'on-amber' : 'on-red');
+        });
+
+        const b = clamp(currentBoost, -0.8, 1.2);
+        boostReadout.textContent = `${b > 0.005 ? '+' : ''}${b.toFixed(2)} bar`;
+        boostReadout.classList.toggle('positive', b > 0.05 && b < 0.85); boostReadout.classList.toggle('high-boost', b >= 0.85);
+        boostVacFill.style.width = b < 0 ? `${(Math.abs(b) / 0.8) * 40}%` : '0%';
+        boostPosFill.style.width = b >= 0 ? `${(b / 1.2) * 60}%` : '0%';
+      }
+
+      function resizeDPR(canvas, ctx) {
+        const rect = canvas.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+        const w = Math.round(rect.width * dpr), h = Math.round(rect.height * dpr);
+        if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return { width: rect.width, height: rect.height };
+      }
+      function rpmToAngle(rpm) { return ((135 + clamp(rpm / MAX_GAUGE_RPM, 0, 1) * 270) * Math.PI) / 180; }
+
+      function drawTachometer() {
+        const { width, height } = resizeDPR(tachCanvas, tachCtx); if (width <= 0 || height <= 0) return;
+        const ctx = tachCtx, cx = width / 2, cy = height / 2, r = Math.min(cx, cy) - 10;
+        ctx.clearRect(0, 0, width, height);
+        const bg = ctx.createRadialGradient(cx, cy, r * 0.72, cx, cy, r);
+        bg.addColorStop(0, '#10141c'); bg.addColorStop(0.88, '#171c26'); bg.addColorStop(0.96, '#394252'); bg.addColorStop(1, '#181c24');
+        ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fillStyle = bg; ctx.fill();
+        ctx.beginPath(); ctx.arc(cx, cy, r * 0.91, 0, Math.PI * 2); ctx.fillStyle = '#090c11'; ctx.fill();
+        ctx.beginPath(); ctx.arc(cx, cy, r * 0.82, rpmToAngle(AUTO_SHIFT_RPM), rpmToAngle(MAX_GAUGE_RPM)); ctx.strokeStyle = 'rgba(230,0,18,0.85)'; ctx.lineWidth = r * 0.065; ctx.stroke();
+        const limA = rpmToAngle(LIMITER_RPM);
+        ctx.beginPath(); ctx.moveTo(cx + Math.cos(limA) * r * 0.73, cy + Math.sin(limA) * r * 0.73); ctx.lineTo(cx + Math.cos(limA) * r * 0.89, cy + Math.sin(limA) * r * 0.89); ctx.strokeStyle = '#ffeb3b'; ctx.lineWidth = 3; ctx.stroke();
+        for (let rpm = 0; rpm <= MAX_GAUGE_RPM; rpm += 250) {
+          const a = rpmToAngle(rpm), maj = rpm % 1000 === 0, hlf = rpm % 500 === 0 && !maj, red = rpm >= AUTO_SHIFT_RPM;
+          const iR = maj ? r * 0.73 : hlf ? r * 0.77 : r * 0.80, oR = r * 0.855;
+          ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * iR, cy + Math.sin(a) * iR); ctx.lineTo(cx + Math.cos(a) * oR, cy + Math.sin(a) * oR);
+          ctx.strokeStyle = red ? '#ff2a3c' : maj ? '#f3f5f8' : 'rgba(255,255,255,0.45)'; ctx.lineWidth = maj ? 2.6 : 1.3; ctx.stroke();
+          if (maj) {
+            ctx.font = `800 ${Math.round(r * 0.115)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillStyle = red ? '#ff3b4a' : '#eef1f6'; ctx.fillText(String(rpm / 1000), cx + Math.cos(a) * r * 0.61, cy + Math.sin(a) * r * 0.61);
+          }
+        }
+        ctx.fillStyle = '#8b96a8'; ctx.font = `700 ${Math.round(r * 0.058)}px sans-serif`; ctx.textAlign = 'center'; ctx.fillText('x1000 RPM', cx, cy - r * 0.25);
+        ctx.fillStyle = driveMode === 'N' ? '#00e676' : driveMode === 'M' ? '#00d4ff' : '#ff9d00';
+        ctx.font = `900 ${Math.round(r * 0.125)}px monospace`; ctx.fillText(driveMode === 'N' ? 'N' : `${driveMode}${currentGear}`, cx, cy + r * 0.34);
+        ctx.fillStyle = currentRpm >= AUTO_SHIFT_RPM ? '#ff3b4a' : '#d8e0ec'; ctx.font = `800 ${Math.round(r * 0.115)}px monospace`; ctx.fillText(`${Math.round(currentSpeed)} km/h`, cx, cy + r * 0.54);
+        ctx.fillStyle = '#6d7788'; ctx.font = `700 ${Math.round(r * 0.048)}px sans-serif`; ctx.fillText('REDLINE 7,000 | LIMIT 7,150', cx, cy + r * 0.68);
+        ctx.save(); ctx.translate(cx, cy); ctx.rotate(rpmToAngle(currentRpm)); ctx.shadowColor = 'rgba(230,0,18,0.75)'; ctx.shadowBlur = 12;
+        ctx.beginPath(); ctx.moveTo(-r * 0.16, -3.5); ctx.lineTo(r * 0.79, -1.2); ctx.lineTo(r * 0.79, 1.2); ctx.lineTo(-r * 0.16, 3.5); ctx.closePath(); ctx.fillStyle = '#ff1a2d'; ctx.fill();
+        ctx.restore();
+        ctx.beginPath(); ctx.arc(cx, cy, r * 0.105, 0, Math.PI * 2); ctx.fillStyle = '#1f242e'; ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,0.22)'; ctx.lineWidth = 1.5; ctx.stroke();
+      }
+
+      function drawWaveform() {
+        const { width, height } = resizeDPR(waveformCanvas, waveformCtx); if (width <= 0 || height <= 0) return;
+        const ctx = waveformCtx; ctx.clearRect(0, 0, width, height);
+        if (!decodedBuffer || !waveformPeaks || audioDuration <= 0) return;
+
+        const midY = height / 2;
+        const idleX1 = (idleSliceStart / audioDuration) * width, idleX2 = ((idleSliceStart + sliceDur) / audioDuration) * width, idleCX = (idleSamplePos / audioDuration) * width;
+        const activeG = (isRunning && isThrottlePressed) ? getActiveThrottleGear() : editingGear;
+        const cfg = gearConfig[activeG];
+        const gX1 = (cfg.startTime / audioDuration) * width, gX2 = (cfg.endTime / audioDuration) * width;
+        const dX1 = (decelStartTime / audioDuration) * width, dX2 = (decelEndTime / audioDuration) * width;
+        const pX1 = (popTime / audioDuration) * width, pX2 = (Math.min(audioDuration, popTime + POP_DUR) / audioDuration) * width;
+
+        ctx.fillStyle = 'rgba(179,136,255,0.16)'; ctx.fillRect(dX1, 0, Math.max(4, dX2 - dX1), height);
+        ctx.fillStyle = 'rgba(255,193,7,0.20)'; ctx.fillRect(gX1, 0, Math.max(4, gX2 - gX1), height);
+        ctx.fillStyle = 'rgba(255,77,90,0.22)'; ctx.fillRect(pX1, 0, Math.max(4, pX2 - pX1), height);
+        ctx.fillStyle = 'rgba(0,212,255,0.20)'; ctx.fillRect(idleX1, 0, Math.max(4, idleX2 - idleX1), height);
+
+        const bins = waveformPeaks.length, barW = width / bins;
+        for (let i = 0; i < bins; i++) {
+          const x = i * barW, barH = Math.max(0.03, waveformPeaks[i]) * (height * 0.82);
+          ctx.fillStyle = (x >= idleX1 && x <= idleX2) ? '#00e5ff'
+            : (x >= pX1 && x <= pX2) ? '#ff5263'
+            : (x >= gX1 && x <= gX2) ? '#ffd54f'
+            : (x >= dX1 && x <= dX2) ? '#b388ff'
+            : 'rgba(130,145,168,0.28)';
+          ctx.fillRect(x, midY - barH / 2, Math.max(1, barW - 0.6), barH);
+        }
+
+        ctx.strokeStyle = 'rgba(179,136,255,0.7)'; ctx.lineWidth = 1.4; ctx.strokeRect(dX1, 2, Math.max(4, dX2 - dX1), height - 4);
+        ctx.strokeStyle = '#ffd54f'; ctx.lineWidth = 1.8; ctx.strokeRect(gX1, 2, Math.max(4, gX2 - gX1), height - 4);
+
+        let ph = null;
+        if (previewMode !== null && audioCtx) ph = clamp(previewRangeStart + Math.max(0, audioCtx.currentTime - previewStartAudioTime), previewRangeStart, previewRangeEnd);
+        else if (isRunning && isThrottlePressed && throttleTrack.isActivePlaying) ph = throttleTrack.getCurrentPlayhead();
+        else if (isRunning && !isThrottlePressed && decelTrack.isActivePlaying) ph = decelTrack.getCurrentPlayhead();
+        if (ph !== null) { const px = (ph / audioDuration) * width; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(px, 0); ctx.lineTo(px, height); ctx.stroke(); }
+
+        drawTag(ctx, width, height, pX1, '#ff4d5a', `放炮 ${popTime.toFixed(2)}s`, height - 23);
+        drawTag(ctx, width, height, dX1, '#b388ff', `回油 ${decelStartTime.toFixed(2)}s`, Math.round(height / 2) + 12);
+        drawTag(ctx, width, height, gX1, '#ffd54f', `${activeG}檔 ${cfg.startTime.toFixed(2)}s`, Math.round(height / 2) - 14);
+        drawTag(ctx, width, height, idleCX, '#00e5ff', `怠速 ${idleSamplePos.toFixed(2)}s`, 5);
+      }
+
+      function drawTag(ctx, w, h, x, color, text, boxY) {
+        ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+        ctx.font = '700 10.5px monospace'; const tw = ctx.measureText(text).width + 10; let bx = x + 5; if (bx + tw > w - 4) bx = x - tw - 5;
+        ctx.fillStyle = 'rgba(9,12,16,0.9)'; ctx.strokeStyle = color; ctx.lineWidth = 1; ctx.beginPath(); ctx.roundRect(bx, boxY, tw, 18, 4); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#f3f5f8'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(text, bx + 5, boxY + 9.5); ctx.restore();
+      }
+
+      window.addEventListener('resize', () => { drawTachometer(); drawWaveform(); });
+      drawTachometer(); drawWaveform(); requestAnimationFrame(updateSimulation);
     })();
   </script>
 </body>
